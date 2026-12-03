@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DreamNova Private AI — Sovereign On-Premise Gemma 4 Nodes &amp; Custom Fine-Tuning | US Enterprise</title>
+  <meta name="description" content="Zero-cloud-leakage Private AI on Apple Silicon Mac Studio and custom Gemma 4 QLoRA fine-tuning. 100% weight ownership and VLAN/DLP isolation.">
+  <meta property="og:title" content="DreamNova Private AI — Sovereign On-Premise Gemma 4 Nodes">
+  <meta property="og:description" content="Own your fine-tuned Private AI inside your office VLAN on Apple Silicon hardware. Zero cloud egress, verified citation benchmarks, 3–5 month TCO payback.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me mailto:;">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../styles.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../">
+        <img src="../assets/logo.svg" alt="DreamNova" width="30" height="30">
+        <span>DREAMNOVA</span>
+        <span class="brand-tag">Private AI</span>
+      </a>
+      <nav class="nav" aria-label="Private AI navigation">
+        <a href="../">← Studio</a>
+        <a href="../systems/">Systems</a>
+        <a href="../cyber/">Cyber</a>
+        <a href="../real-estate/">Real Estate</a>
+        <a href="#calculator">ROI &amp; TCO</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="#deploy">Request Mutual NDA</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Mutual NDA Required · Apache 2.0 Gemma 4 · Zero Cloud Data Egress</span>
+          </div>
+          <h1>
+            Own Your <span class="serif-accent">Private AI</span> — Fine-Tuned on Your Firm’s Matter Files, Locked Inside Your VLAN.
+          </h1>
+          <p class="hero-sub">
+            Stop sending privileged client contracts, medical records, and M&amp;A models to third-party cloud APIs. We fine-tune open-weight Gemma 4 models (E4B, 12B, 31B) via Unsloth QLoRA, verify citation accuracy before handoff, and deploy GGUF/MLX weights onto dedicated Apple Silicon Mac Studio hardware behind your office firewall—at 45–65% below traditional AI consulting agencies.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#calculator">Model Your Private AI ROI →</a>
+            <a class="btn btn-secondary" href="#deploy">Scope Deployment Under NDA</a>
+          </div>
+          <div class="trust-strip">
+            <div class="trust-item">
+              <strong>0 Bytes</strong>
+              <span>Outbound Cloud Egress</span>
+            </div>
+            <div class="trust-item">
+              <strong>100% Owned</strong>
+              <span>LoRA Weights &amp; GGUF</span>
+            </div>
+            <div class="trust-item">
+              <strong>Apache 2.0</strong>
+              <span>Gemma 4 Open Weights</span>
+            </div>
+            <div class="trust-item">
+              <strong>3–5 Months</strong>
+              <span>Typical TCO Payback</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="console-frame">
+          <div class="console-head">
+            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="console-title">SOVEREIGN NODE TELEMETRY · VLAN-ISOLATED</div>
+            <span class="badge-live">EGRESS: BLOCKED</span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Sovereign Node Telemetry">
+            <button type="button" class="tab-btn active" data-node="inference">Local Inference</button>
+            <button type="button" class="tab-btn" data-node="finetune">QLoRA Eval</button>
+            <button type="button" class="tab-btn" data-node="compliance">Governance</button>
+          </div>
+          <div class="wave-wrap" style="padding:12px 14px;">
+            <div class="wave-meta">
+              <span id="node-label">OLLAMA / MLX · GEMMA 4 (APACHE 2.0)</span>
+              <span class="badge-live" id="node-badge">LAN ONLY · AIR-GAPPED WAN</span>
+            </div>
+            <div id="node-summary" style="font-size:0.84rem;color:var(--muted);">
+              Local quantized model execution inside your VLAN firewall with zero external telemetry calls.
+            </div>
+          </div>
+          <div class="transcript" id="node-feed"></div>
+          <div class="console-foot">
+            <span>Zero Per-Seat SaaS Tax</span>
+            <span class="ok-pill">100% Weight Ownership</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calculator">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Financial &amp; TCO Modeling · API Cloud vs. Private Node</div>
+          <h2>Calculate Your Private AI Break-Even &amp; 12-Month Net Profit</h2>
+          <p>Benchmark your current cloud API burn and recoverable professional hours against a DreamNova Sovereign Node or Custom Fine-Tuned deployment.</p>
+        </div>
+
+        <div class="calc-card">
+          <div>
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="calc-seats">Professionals / Active Seats</label>
+                <strong id="val-seats">5 seats</strong>
+              </div>
+              <input id="calc-seats" type="range" min="1" max="50" step="1" value="5">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="calc-cloud-spend">Current Cloud AI Spend ($/mo)</label>
+                <strong id="val-cloud">$1,500 / mo</strong>
+              </div>
+              <input id="calc-cloud-spend" type="range" min="0" max="15000" step="100" value="1500">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="calc-hours-saved">Hours Saved / Professional / Month</label>
+                <strong id="val-hours">14 hrs / mo</strong>
+              </div>
+              <input id="calc-hours-saved" type="range" min="4" max="25" step="1" value="14">
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Conservative range: 12–18 hrs/mo (Thomson Reuters Future of Professionals reports ~5 hrs/wk across legal workflows).</div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="calc-hourly-rate">Blended Hourly Value Rate ($/hr)</label>
+                <strong id="val-rate">$250 / hr</strong>
+              </div>
+              <input id="calc-hourly-rate" type="range" min="75" max="650" step="25" value="250">
+            </div>
+
+            <div class="grid-2" style="gap:14px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="calc-realization">Realization Factor (% converted)</label>
+                <select id="calc-realization">
+                  <option value="25">25% (Ultra-Conservative)</option>
+                  <option value="35" selected>35% (Standard Underwriting)</option>
+                  <option value="50">50% (Fixed-Fee / High Load)</option>
+                  <option value="75">75% (Peak Capacity Utilization)</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="calc-tier">Deployment Tier</label>
+                <select id="calc-tier">
+                  <option value="pack1-sw">Pack 1 — Sovereign Node (SW: $4,900 + $1,490/mo)</option>
+                  <option value="pack1-hw" selected>Pack 1 — Turnkey 128GB ($9,900 + $1,490/mo)</option>
+                  <option value="pack2-sw">Pack 2 — Custom Fine-Tune (Eng: $12,900 + $2,490/mo)</option>
+                  <option value="pack2-128">Pack 2 — Turnkey 128GB ($18,500 + $2,490/mo)</option>
+                  <option value="pack2-256">Pack 2 — Turnkey 256GB Ultra ($27,500 + $2,490/mo)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="legal-note">
+              Illustrative financial model based on user inputs and conservative realization factors. Under ABA Formal Opinion 512 (Rule 1.5), hourly-billing attorneys may only bill actual time worked; capacity gains apply to fixed-fee matters, increased case throughput, and non-billable administrative reduction.
+            </div>
+          </div>
+
+          <div class="calc-output">
+            <div>
+              <div class="section-kicker" style="margin-bottom:4px;">Estimated Payback Window</div>
+              <div class="calc-number" style="color:var(--emerald);" id="out-payback">1.6 Months</div>
+              <div class="kpi-grid-2" style="margin-top:16px;">
+                <div class="kpi-box">
+                  <strong id="out-cloud-replaced">$1,500 / mo</strong>
+                  <span>Cloud API Spend Replaced</span>
+                </div>
+                <div class="kpi-box">
+                  <strong id="out-time-val">$6,125 / mo</strong>
+                  <span>Realized Capacity Value</span>
+                </div>
+                <div class="kpi-box">
+                  <strong id="out-net-monthly" style="color:var(--emerald);">+$6,135 / mo</strong>
+                  <span>Net Monthly Gain (After Retainer)</span>
+                </div>
+                <div class="kpi-box">
+                  <strong id="out-yr1-tco">$27,780</strong>
+                  <span>12-Mo TCO (vs $155K Agency)</span>
+                </div>
+              </div>
+              <div style="margin-top:16px;padding:14px 16px;border:1px solid var(--emerald);border-radius:10px;background:rgba(34,197,94,0.08);">
+                <span style="display:block;font-family:var(--font-mono);font-size:0.72rem;color:var(--emerald);">PROJECTED 12-MONTH NET ROI</span>
+                <strong id="out-yr1-roi" style="font-size:1.45rem;">+$63,720</strong>
+              </div>
+            </div>
+            <a class="btn btn-primary" href="#deploy" style="width:100%;margin-top:20px;">Lock This Architecture Under NDA →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Open-Weight Engineering · Gemma 4 (Apache 2.0) + Unsloth QLoRA</div>
+          <h2>Right-Sized Local Intelligence Without Cloud Lock-In</h2>
+          <p>Matched Apple Silicon unified memory hardware and Apache 2.0 open weights calibrated for private document workflows.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model Tier</th>
+                <th>License &amp; Context</th>
+                <th>Training Stack (QLoRA)</th>
+                <th>Target Hardware Node</th>
+                <th>Ideal Enterprise Workloads</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gemma 4 E4B</strong></td>
+                <td>Apache 2.0 · 128K ctx (Text/Image/Audio)</td>
+                <td>Unsloth 4-bit QLoRA (~9–10 GB VRAM)</td>
+                <td>Mac Studio M4 Max 128 GB (or 16–32 GB box)</td>
+                <td>High-speed local RAG, document intake, triage, structured JSON extraction</td>
+              </tr>
+              <tr>
+                <td><strong>Gemma 4 12B</strong></td>
+                <td>Apache 2.0 · 256K ctx (Multimodal)</td>
+                <td>Unsloth 4-bit QLoRA (~11–14 GB VRAM)</td>
+                <td>Mac Studio M4 Max 128 GB</td>
+                <td>Multi-document contract comparison, clinic chart summaries, SOP drafting</td>
+              </tr>
+              <tr>
+                <td><strong>Gemma 4 26B-A4B</strong></td>
+                <td>Apache 2.0 · 256K ctx (MoE, ~4B active)</td>
+                <td>Unsloth 4-bit QLoRA (~21–28 GB VRAM)</td>
+                <td>Mac Studio 128 GB / 256 GB</td>
+                <td>High-concurrency team serving with frontier-class reasoning &amp; low token latency</td>
+              </tr>
+              <tr>
+                <td><strong>Gemma 4 31B</strong></td>
+                <td>Apache 2.0 · 256K ctx (Dense Flagship)</td>
+                <td>Unsloth 4-bit QLoRA (~20–24 GB VRAM)</td>
+                <td>Mac Studio M3 Ultra 256 GB</td>
+                <td>Complex legal memo synthesis, M&amp;A due diligence, multi-step citation verification</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Market Comparison &amp; Transparent Packages</div>
+          <h2>45–65% Below Agencies. 100% Weight Ownership.</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Traditional LLM Consulting Agency</th>
+                <th>Standard On-Prem Integrator</th>
+                <th>DreamNova High-Ticket Sweet Spot</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>PoC / Setup Cost</strong></td>
+                <td>$15,000–$35,000 PoC · $50,000–$150,000+ Prod</td>
+                <td>$5,000–$15,000 setup + $5,000–$22,500 hardware</td>
+                <td style="color:var(--emerald);"><strong>$4,900–$12,900 SW · $9,900–$27,500 Turnkey</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Monthly Retainer</strong></td>
+                <td>$5,000–$15,000 / mo</td>
+                <td>$2,000–$5,000 / mo</td>
+                <td style="color:var(--emerald);"><strong>$1,490 / mo (Pack 1) · $2,490 / mo (Pack 2)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Custom Fine-Tuning</strong></td>
+                <td>Often billed $40k+ custom</td>
+                <td>Usually base RAG only (no QLoRA)</td>
+                <td style="color:var(--emerald);"><strong>Included in Pack 2 (Unsloth QLoRA + Eval)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Weight IP Ownership</strong></td>
+                <td>Often tied to vendor platform</td>
+                <td>Generic open weights only</td>
+                <td style="color:var(--emerald);"><strong>100% Client Ownership (LoRA + GGUF)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Cloud Leak Risk</strong></td>
+                <td>Relies on vendor ZDR terms</td>
+                <td>Local if VLAN enforced</td>
+                <td style="color:var(--emerald);"><strong>Zero Outbound Egress (VLAN + DLP Enforced)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="tier">Pack 1 · Sovereign Private AI Node</div>
+            <h3>Local RAG + VLAN Isolation</h3>
+            <div class="price">$4,900 <small>SW · or $9,900 Turnkey 128GB</small></div>
+            <div class="price-note">+ $1,490 / mo MLOps &amp; Security Retainer</div>
+            <ul>
+              <li><span class="chk">✓</span> Gemma 4 E4B / 12B (Apache 2.0, GGUF/MLX) via local Ollama</li>
+              <li><span class="chk">✓</span> Private vector RAG over internal PDFs, DOCX, and matter folders</li>
+              <li><span class="chk">✓</span> Network VLAN isolation + DLP egress rules (zero WAN leakage)</li>
+              <li><span class="chk">✓</span> Local OpenAI-compatible API (/v1) + internal web workspace</li>
+              <li><span class="chk">✓</span> Baseline grounding evaluation + signed Mutual NDA</li>
+            </ul>
+            <a class="btn btn-secondary" href="#deploy" data-pai-pick="Pack 1 — Sovereign Node ($4,900 SW / $9,900 Turnkey 128GB)">Scope Pack 1 Under NDA</a>
+          </article>
+
+          <article class="card card-featured">
+            <div class="badge-pop">MOST REQUESTED</div>
+            <div class="tier">Pack 2 · Custom Fine-Tuned Enterprise AI</div>
+            <h3>100% Owned LoRA Weights &amp; Eval</h3>
+            <div class="price">$12,900 <small>Eng · $18,500 (128GB) · $27,500 (256GB)</small></div>
+            <div class="price-note">+ $2,490 / mo MLOps &amp; Retuning Retainer</div>
+            <ul>
+              <li><span class="chk">✓</span> QLoRA / DPO custom fine-tuning (Gemma 4 E4B/12B/31B) in isolated enclave</li>
+              <li><span class="chk">✓</span> 100% client ownership of all LoRA adapters, GGUF/MLX builds &amp; datasets</li>
+              <li><span class="chk">✓</span> Anti-hallucination &amp; exact citation benchmark (Before vs. After report)</li>
+              <li><span class="chk">✓</span> Complete VLAN + DLP + local RAG + OpenAI-compatible API stack</li>
+              <li><span class="chk">✓</span> Mutual NDA + live team onboarding &amp; prompt governance playbook</li>
+            </ul>
+            <a class="btn btn-primary" href="#deploy" data-pai-pick="Pack 2 — Custom Fine-Tune ($12,900 Eng / $18,500 128GB)">Request Custom Fine-Tune NDA →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="protocol">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">5-Step Sovereign Deployment Protocol</div>
+          <h2>Zero Guesswork from Mutual NDA to Verified Go-Live</h2>
+        </div>
+
+        <div class="grid-3">
+          <article class="pillar-card">
+            <div class="pillar-num">01 · GOVERNANCE SCOPE</div>
+            <h3>Mutual NDA, MSA &amp; Boundary Lock</h3>
+            <p>Execute binding Mutual NDA, map ABA Op. 512 / HIPAA / SOC 2 constraints, and size hardware nodes.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-num">02 · LOCAL SANITIZATION</div>
+            <h3>PII Scrubbing &amp; Holdout Set</h3>
+            <p>Strip client names, SSNs, and account IDs locally before creating clean JSONL pairs and golden eval tests.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-num">03 · ISOLATED TRAINING</div>
+            <h3>Unsloth QLoRA Fine-Tuning</h3>
+            <p>Fine-tune Gemma 4 in an isolated enclave, merge adapters into GGUF Q4_K_M, and purge transient storage.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-num">04 · ON-PREM HARDWARE</div>
+            <h3>Apple Silicon &amp; VLAN / DLP</h3>
+            <p>Bind Ollama/MLX onto your Mac Studio behind your office firewall with outbound LLM WAN egress blocked.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-num">05 · VERIFIED HANDOFF</div>
+            <h3>Citation Benchmarks &amp; MLOps</h3>
+            <p>Deliver quantified Before/After schema &amp; citation reports, train staff, and maintain patching on retainer.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="use-cases">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">High-Impact Verticals</div>
+          <h2>Engineered for Confidentiality-Critical Teams</h2>
+        </div>
+
+        <div class="grid-2">
+          <article class="pillar-card">
+            <div class="pillar-num">LAW FIRMS · ABA OPINION 512</div>
+            <h3>Privilege Protection + 12–18 Hrs/Mo Saved</h3>
+            <p>Protect attorney-client privilege under Rule 1.6 on NDA redlines, discovery synthesis, and clause extraction inside your firm VLAN.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-num">HEALTHCARE · HIPAA PHI</div>
+            <h3>Zero Third-Party BAA Inference Risk</h3>
+            <p>Run structured intake summaries, chart triage, and billing-code prep locally so protected health data never touches public APIs.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-num">CPA, AUDIT &amp; M&amp;A ADVISORY</div>
+            <h3>Strict Numeric &amp; Clause Grounding</h3>
+            <p>Analyze tax workpapers, data-room schedules, and diligence memos with explicit abstention guards against hallucinations.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-num">REAL ESTATE &amp; COMMERCIAL OPS</div>
+            <h3>3–5 Month Payback Over Cloud Tokens</h3>
+            <p>Replace $1,500+/mo in recurring API token bills on lease abstraction and vendor contract review with fixed owned hardware.</p>
+          </article>
+        </div>
+
+        <div class="guarantee-banner" style="margin-top:28px;">
+          <div>
+            <h3>100% Weight Ownership + Verified Before/After Benchmark Before Go-Live</h3>
+            <p>You never rent your intelligence from us. Every Pack 2 engagement transfers 100% ownership of your fine-tuned LoRA adapters and GGUF artifacts, backed by a written Mutual NDA and quantified pre-launch citation tests.</p>
+          </div>
+          <a class="btn btn-primary" href="#deploy">Request Mutual NDA</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="deploy">
+      <div class="container">
+        <div class="intake-box">
+          <div>
+            <div class="section-kicker">Mutual NDA First · US Enterprise Desk</div>
+            <h2>Scope Your Private AI Node</h2>
+            <p style="color:var(--muted);margin-bottom:20px;">
+              Tell us your firm profile and hardware preference. We begin every discussion with an executed Mutual NDA before touching any sample workflow.
+            </p>
+            <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#09090B;">
+              <img src="../assets/david-founder-suit.jpg" alt="David Amor" width="58" height="58" style="border-radius:50%;object-fit:cover;object-position:top center;border:1px solid var(--border-strong);">
+              <div>
+                <strong style="display:block;">David Amor — Principal AI Architect</strong>
+                <span style="color:var(--muted);font-size:0.84rem;">Direct desk: <a href="mailto:davidamortech@gmail.com" style="color:#FAFAFA;text-decoration:underline;">davidamortech@gmail.com</a></span>
+              </div>
+            </div>
+          </div>
+
+          <form id="private-ai-form">
+            <div class="field">
+              <label for="pai-company">Firm / Organization Name</label>
+              <input id="pai-company" type="text" placeholder="e.g., Sterling &amp; Partners LLP (18 Attorneys)" required>
+            </div>
+            <div class="field">
+              <label for="pai-sector">Primary Compliance &amp; Industry Profile</label>
+              <select id="pai-sector">
+                <option value="Law Firm (ABA Opinion 512 / Privilege)">Law Firm (ABA Opinion 512 / Privilege)</option>
+                <option value="Healthcare Clinic (HIPAA / PHI)">Healthcare Clinic (HIPAA / PHI)</option>
+                <option value="CPA / M&amp;A / Financial Advisory">CPA / M&amp;A / Financial Advisory</option>
+                <option value="Real Estate / Enterprise Ops">Real Estate / Enterprise Ops</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pai-tier">Deployment Package</label>
+              <select id="pai-tier">
+                <option value="Pack 1 — Sovereign Node ($4,900 SW / $9,900 Turnkey 128GB)">Pack 1 — Sovereign Node ($4,900 SW / $9,900 Turnkey 128GB)</option>
+                <option value="Pack 2 — Custom Fine-Tune ($12,900 Eng / $18,500 128GB)" selected>Pack 2 — Custom Fine-Tune ($12,900 Eng / $18,500 128GB)</option>
+                <option value="Pack 2 — Flagship 31B ($27,500 Turnkey 256GB Ultra)">Pack 2 — Flagship 31B ($27,500 Turnkey 256GB Ultra)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Request Mutual NDA via WhatsApp →</button>
+              <button type="button" id="btn-pai-mail" class="btn btn-secondary">Email Architecture Desk</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container" style="max-width:860px;">
+        <div class="section-head">
+          <div class="section-kicker">Architecture &amp; Legal Clarity</div>
+          <h2>Private AI FAQ</h2>
+        </div>
+        <details open>
+          <summary>Does any client document leave our office network during daily inference?</summary>
+          <p>No. Once deployed, your Gemma 4 model, vector RAG database, and OpenAI-compatible API run exclusively on your Mac Studio inside an isolated VLAN with outbound WAN egress blocked by DLP firewall rules.</p>
+        </details>
+        <details>
+          <summary>How do you train custom fine-tuned models without exposing sensitive client files?</summary>
+          <p>Step 2 scrubs all PII, client names, and identifying metadata locally before any training JSONL is formatted. Training runs inside an isolated enclave under a signed Mutual NDA, and transient artifacts are purged immediately after exporting your GGUF weights.</p>
+        </details>
+        <details>
+          <summary>Why Apple Silicon Mac Studio instead of cloud H100 rentals or loud GPU servers?</summary>
+          <p>Unified memory (128 GB on M4 Max; 256 GB on M3 Ultra) lets a silent desktop node run quantized 12B, 26B MoE, and 31B Gemma 4 models at ~30W–50W (~$50–$150/year in electricity) compared to $2,000–$15,000/month for dedicated cloud GPUs.</p>
+        </details>
+        <details>
+          <summary>Do we truly own the fine-tuned model weights?</summary>
+          <p>Yes. Gemma 4 is licensed under Apache 2.0, and in Pack 2 you receive 100% ownership of your custom LoRA adapters, merged GGUF/MLX weights, and evaluation benchmarks with zero vendor lock-in.</p>
+        </details>
+        <details>
+          <summary>Can Gemma 4 replace frontier cloud models for everything?</summary>
+          <p>We are transparent: for open-ended general web research, frontier cloud models remain useful on non-confidential prompts. For repetitive, high-stakes document workflows—NDA redlines, clause extraction, structured medical/financial summaries—a fine-tuned local Gemma 4 model matches or beats generic prompts on format consistency while guaranteeing zero confidentiality leakage.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="../assets/logo.svg" alt="" width="24" height="24">
+        <span><strong>DreamNova Private AI</strong> · Sovereign Enterprise AI Nodes</span>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <a href="../">$990 Sprint</a>
+        <a href="../systems/">Systems</a>
+        <a href="../cyber/">Security Audit</a>
+        <a href="../real-estate/">Real Estate 3D</a>
+        <a href="mailto:davidamortech@gmail.com">davidamortech@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/private-ai.js?v=6" defer></script>
+</body>
+</html>
