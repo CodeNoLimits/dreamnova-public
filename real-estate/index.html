@@ -8,9 +8,10 @@
   <meta property="og:title" content="DreamNova Real Estate — 3D Spatial Twins &amp; Multilingual AI Engine">
   <meta property="og:description" content="Strictly technology, 3D media, and AI acquisition software for licensed Israel real estate developers and brokers. Interactive 2026 Mas Rechisha buyer estimator.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="dn-root" content="../">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me mailto:;">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../styles.css?v=6">
+  <link rel="stylesheet" href="../styles.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -21,13 +22,30 @@
         <span class="brand-tag">Real Estate</span>
       </a>
       <nav class="nav" aria-label="Real Estate navigation">
-        <a href="../">← Studio</a>
+        <a href="../">$990 Sprint</a>
         <a href="../systems/">Systems</a>
+        <a href="../private-ai/">Private AI</a>
         <a href="../cyber/">Cyber</a>
-        <a href="#tax-calc">Mas Rechisha</a>
-        <a href="#pricing">Pricing</a>
+        <a href="./" aria-current="page">Real Estate</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="#intake">Book Brief</a>
+      <div class="topbar-actions">
+        <button type="button" class="cmd-k-btn" aria-label="Open quick navigation">⌘K</button>
+        <a class="btn btn-primary btn-sm" href="#intake">Book Brief</a>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu"><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+      <div class="container mobile-drawer-inner">
+        <a class="mobile-drawer-link" href="../"><span>Studio · $990 One-Shot Sprint</span><span class="mobile-drawer-sub">72h Production</span></a>
+        <a class="mobile-drawer-link" href="../systems/"><span>High-Tech Systems</span><span class="mobile-drawer-sub">Voice + Web + SEO + 3D</span></a>
+        <a class="mobile-drawer-link" href="../private-ai/"><span>Private AI (Gemma 4)</span><span class="mobile-drawer-sub">Zero Cloud Egress</span></a>
+        <a class="mobile-drawer-link" href="../cyber/"><span>DreamNova Cyber</span><span class="mobile-drawer-sub">OWASP LLM Red-Team</span></a>
+        <a class="mobile-drawer-link" href="./" aria-current="page"><span>Real Estate 3D</span><span class="mobile-drawer-sub">Active · Tel Aviv</span></a>
+        <div class="mobile-drawer-cta">
+          <a class="btn btn-primary btn-sm" href="#intake">Book Brief</a>
+          <a class="btn btn-secondary btn-sm" href="https://wa.me/972584921492" target="_blank" rel="noopener noreferrer">WhatsApp Desk</a>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -69,10 +87,10 @@
           </div>
         </div>
 
-        <div class="console-frame">
+        <div class="console-frame" data-tilt>
           <div class="console-head">
             <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="console-title">TEL AVIV SEAFRONT TOWER · 3D ARCHITECTURAL TOUR (EXTERIOR + INTERIOR + MAMAD)</div>
+            <div class="console-title">TEL AVIV TOWER · 3D TOUR (EXT + INT + MAMAD)</div>
             <span class="badge-live">INTERACTIVE PREVIEW</span>
           </div>
           <div class="showcase-media" style="aspect-ratio:16/9;border-bottom:1px solid var(--border);position:relative;">
@@ -94,6 +112,7 @@
             <span>Routed directly to licensed broker CRM</span>
             <span class="ok-pill">Zero Brokerage Activity</span>
           </div>
+          <canvas class="telemetry-canvas" data-dn-canvas="skyline" aria-label="Diaspora buyer routing vectors to Tel Aviv" style="border-top:1px solid var(--border);"></canvas>
         </div>
       </div>
     </section>
@@ -146,6 +165,16 @@
               <div class="section-kicker" style="margin-bottom:4px;">Estimated 2026 Mas Rechisha</div>
               <div class="calc-number" style="color:var(--emerald);" id="out-tax-total">₪678,898.60</div>
               <p style="font-size:0.88rem;color:var(--muted);margin:10px 0 0;">Effective tax rate: <strong id="out-tax-rate" style="color:var(--text);">8.49%</strong> · Embeddable natively on your project site.</p>
+              <div class="meter-stack">
+                <div class="meter-row">
+                  <div class="meter-labels"><span>Bracket 1 (8%)</span><strong id="lbl-re-b1">71.4% of tax</strong></div>
+                  <div class="meter-track"><div class="meter-fill" id="bar-re-b1" style="width:71%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-labels"><span>Bracket 2 (10%)</span><strong id="lbl-re-b2">28.6% of tax</strong></div>
+                  <div class="meter-track"><div class="meter-fill warn" id="bar-re-b2" style="width:29%;"></div></div>
+                </div>
+              </div>
             </div>
             <a class="btn btn-primary" href="#intake" style="width:100%;margin-top:20px;">Embed This Tool on Our Project →</a>
           </div>
@@ -334,6 +363,7 @@
     </div>
   </footer>
 
-  <script src="../assets/real-estate.js?v=5" defer></script>
+  <script src="../assets/real-estate.js?v=6" defer></script>
+  <script src="../assets/nav-motion.js?v=1" defer></script>
 </body>
 </html>

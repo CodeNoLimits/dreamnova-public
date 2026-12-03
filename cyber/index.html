@@ -8,9 +8,10 @@
   <meta property="og:title" content="DreamNova Cyber — White-Hat AI Security &amp; PR Remediation">
   <meta property="og:description" content="Break prompt injections, tenant leaks, and secret sprawl before attackers do. Authorized white-hat audits with merge-ready fixes in 72 hours.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="dn-root" content="../">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me mailto:;">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../styles.css?v=6">
+  <link rel="stylesheet" href="../styles.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -21,13 +22,30 @@
         <span class="brand-tag">Cyber</span>
       </a>
       <nav class="nav" aria-label="Cyber navigation">
-        <a href="../">← Studio</a>
+        <a href="../">$990 Sprint</a>
         <a href="../systems/">Systems</a>
+        <a href="../private-ai/">Private AI</a>
+        <a href="./" aria-current="page">Cyber</a>
         <a href="../real-estate/">Real Estate</a>
-        <a href="#sandbox">Sandbox</a>
-        <a href="#pricing">Pricing</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="#intake">Request Scope</a>
+      <div class="topbar-actions">
+        <button type="button" class="cmd-k-btn" aria-label="Open quick navigation">⌘K</button>
+        <a class="btn btn-primary btn-sm" href="#intake">Request Scope</a>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu"><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+      <div class="container mobile-drawer-inner">
+        <a class="mobile-drawer-link" href="../"><span>Studio · $990 One-Shot Sprint</span><span class="mobile-drawer-sub">72h Production</span></a>
+        <a class="mobile-drawer-link" href="../systems/"><span>High-Tech Systems</span><span class="mobile-drawer-sub">Voice + Web + SEO + 3D</span></a>
+        <a class="mobile-drawer-link" href="../private-ai/"><span>Private AI (Gemma 4)</span><span class="mobile-drawer-sub">Zero Cloud Egress</span></a>
+        <a class="mobile-drawer-link" href="./" aria-current="page"><span>DreamNova Cyber</span><span class="mobile-drawer-sub">Active · White-Hat</span></a>
+        <a class="mobile-drawer-link" href="../real-estate/"><span>Real Estate 3D</span><span class="mobile-drawer-sub">Tel Aviv + Mas Rechisha</span></a>
+        <div class="mobile-drawer-cta">
+          <a class="btn btn-primary btn-sm" href="#intake">Request Scope</a>
+          <a class="btn btn-secondary btn-sm" href="https://wa.me/972584921492" target="_blank" rel="noopener noreferrer">WhatsApp Desk</a>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -69,7 +87,7 @@
           </div>
         </div>
 
-        <div class="console-frame">
+        <div class="console-frame" data-tilt>
           <div class="console-head">
             <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="console-title">WHITE-HAT SANDBOX · VERIFIED PROBES</div>
@@ -90,6 +108,7 @@
             </div>
           </div>
           <div class="transcript" id="probe-feed"></div>
+          <canvas class="telemetry-canvas" data-dn-canvas="radar" aria-label="White-hat adversarial radar sweep monitor" style="border-top:1px solid var(--border);"></canvas>
           <div class="console-foot">
             <span>Zero destructive payloads</span>
             <span class="ok-pill">Signed RoE &amp; NDA</span>
@@ -307,5 +326,6 @@
   </footer>
 
   <script src="../assets/cyber.js?v=5" defer></script>
+  <script src="../assets/nav-motion.js?v=1" defer></script>
 </body>
 </html>

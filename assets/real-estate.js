@@ -30,6 +30,19 @@
     outTotal.textContent = fmtILS(total, 2);
     outRate.textContent = effRate.toFixed(2) + '%';
 
+    const barB1 = document.getElementById('bar-re-b1');
+    const lblB1 = document.getElementById('lbl-re-b1');
+    const barB2 = document.getElementById('bar-re-b2');
+    const lblB2 = document.getElementById('lbl-re-b2');
+    if (barB1 && lblB1 && barB2 && lblB2 && total > 0) {
+      const p1 = (t1 / total) * 100;
+      const p2 = (t2 / total) * 100;
+      barB1.style.width = p1.toFixed(1) + '%';
+      lblB1.textContent = p1.toFixed(1) + '% of tax';
+      barB2.style.width = p2.toFixed(1) + '%';
+      lblB2.textContent = p2.toFixed(1) + '% of tax';
+    }
+
     presets.forEach(btn => {
       btn.classList.toggle('active', Number(btn.dataset.preset) === val);
     });

@@ -7,8 +7,9 @@
   <meta name="description" content="Replace 5 slow agencies with one AI engineering studio: 24/7 AI Voice Agents, Flagship Websites &amp; Google SEO, AI CRM Automation, Video Ads &amp; Interactive 3D Worlds.">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="dn-root" content="../">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me mailto:;">
-  <link rel="stylesheet" href="../styles.css?v=6">
+  <link rel="stylesheet" href="../styles.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -19,13 +20,30 @@
         <span class="brand-tag">Systems</span>
       </a>
       <nav class="nav" aria-label="Systems navigation">
-        <a href="../">← Studio</a>
-        <a href="#pillars">6 Systems</a>
+        <a href="../">$990 Sprint</a>
+        <a href="./" aria-current="page">Systems</a>
         <a href="../private-ai/">Private AI</a>
         <a href="../cyber/">Cyber</a>
         <a href="../real-estate/">Real Estate</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="#apply">Book Architecture Call</a>
+      <div class="topbar-actions">
+        <button type="button" class="cmd-k-btn" aria-label="Open quick navigation">⌘K</button>
+        <a class="btn btn-primary btn-sm" href="#apply">Book Architecture Call</a>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu"><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+      <div class="container mobile-drawer-inner">
+        <a class="mobile-drawer-link" href="../"><span>Studio · $990 One-Shot Sprint</span><span class="mobile-drawer-sub">72h Production</span></a>
+        <a class="mobile-drawer-link" href="./" aria-current="page"><span>High-Tech Systems</span><span class="mobile-drawer-sub">Active · 6 Engines</span></a>
+        <a class="mobile-drawer-link" href="../private-ai/"><span>Private AI (Gemma 4)</span><span class="mobile-drawer-sub">Zero Cloud Egress</span></a>
+        <a class="mobile-drawer-link" href="../cyber/"><span>DreamNova Cyber</span><span class="mobile-drawer-sub">OWASP LLM Red-Team</span></a>
+        <a class="mobile-drawer-link" href="../real-estate/"><span>Real Estate 3D</span><span class="mobile-drawer-sub">Tel Aviv + Mas Rechisha</span></a>
+        <div class="mobile-drawer-cta">
+          <a class="btn btn-primary btn-sm" href="#apply">Book Architecture Call</a>
+          <a class="btn btn-secondary btn-sm" href="https://wa.me/972584921492" target="_blank" rel="noopener noreferrer">WhatsApp Desk</a>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -69,7 +87,7 @@
         </div>
 
         <!-- Showstopper 2: Interactive 3D Perspective Lattice with Live Mode Switcher -->
-        <div class="lattice-wrap">
+        <div class="lattice-wrap" data-tilt>
           <div class="console-head">
             <div class="chrome-dots"><i></i><i></i><i></i></div>
             <span>SPATIAL &amp; FULL-STACK ARCHITECTURE</span>
@@ -101,6 +119,14 @@
           <p class="section-desc">
             Every layer feeds the next: fast web &amp; SEO generate intent, AI voice + CRM qualify under 60 seconds, and high-impact video + 3D differentiate your brand.
           </p>
+        </div>
+
+        <div class="telemetry-strip" style="margin-bottom:28px;">
+          <div class="telemetry-strip-head">
+            <span>UNIFIED 6-ENGINE DATA BUS · ZERO AGENCY SILOS</span>
+            <span class="badge-live">REAL-TIME SYNC</span>
+          </div>
+          <canvas class="telemetry-canvas" data-dn-canvas="stack" aria-label="Unified AI growth engine bus visualizer"></canvas>
         </div>
 
         <div class="grid-3">
@@ -378,5 +404,6 @@
   </footer>
 
   <script src="../assets/systems.js?v=5" defer></script>
+  <script src="../assets/nav-motion.js?v=1" defer></script>
 </body>
 </html>

@@ -135,6 +135,14 @@
     outNetMo.textContent = fmtMoney(netMonthlyGain, true) + ' / mo';
     outYr1Tco.textContent = fmtMoney(year1DreamNovaTCO, false);
     outYr1Roi.textContent = fmtMoney(year1NetValue, true);
+
+    const barDnTco = document.getElementById('bar-dn-tco');
+    const lblDnTco = document.getElementById('lbl-dn-tco');
+    if (barDnTco && lblDnTco) {
+      lblDnTco.textContent = fmtMoney(year1DreamNovaTCO, false);
+      const pct = Math.min(100, Math.max(8, Math.round((year1DreamNovaTCO / 155000) * 100)));
+      barDnTco.style.width = pct + '%';
+    }
   }
 
   [elSeats, elCloud, elHours, elRate, elReal, elTier].forEach(el => {
