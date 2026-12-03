@@ -8,7 +8,7 @@
   --border-strong: rgba(255, 255, 255, 0.22);
   --text: #FAFAFA;
   --muted: #A1A1AA;
-  --subtle: #71717A;
+  --subtle: #9494A0;
   --emerald: #22C55E;
   --emerald-soft: rgba(34, 197, 94, 0.12);
   --radius-sm: 10px;
@@ -1179,7 +1179,7 @@ footer {
 
 .founder-portrait-lg {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   border-radius: 16px;
   object-fit: cover;
   object-position: top center;
