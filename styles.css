@@ -73,6 +73,25 @@ summary:focus-visible,
   min-width: 0;
 }
 
+/* Skip to content accessibility link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  background: var(--emerald);
+  color: #09090B;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
 /* Scroll progress indicator & Topbar */
 .scroll-progress {
   position: fixed;
