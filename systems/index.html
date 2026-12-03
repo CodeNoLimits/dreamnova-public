@@ -6,7 +6,7 @@
   <title>DreamNova Systems — High-Tech AI Voice, Websites, SEO, CRM, Video &amp; 3D Worlds</title>
   <meta name="description" content="Replace 5 slow agencies with one AI engineering studio: 24/7 AI Voice Agents, Flagship Websites &amp; Google SEO, AI CRM Automation, Video Ads &amp; Interactive 3D Worlds.">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../styles.css?v=3">
+  <link rel="stylesheet" href="../styles.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -65,20 +65,25 @@
           </div>
         </div>
 
-        <!-- Showstopper 2: Interactive 3D Perspective Lattice over Spatial Visual -->
+        <!-- Showstopper 2: Interactive 3D Perspective Lattice with Live Mode Switcher -->
         <div class="lattice-wrap">
           <div class="console-head">
             <div class="chrome-dots"><i></i><i></i><i></i></div>
             <span>SPATIAL &amp; FULL-STACK ARCHITECTURE</span>
-            <span style="color:var(--emerald);">INTERACTIVE 3D</span>
+            <span id="spatial-mode-badge" style="color:var(--emerald);">WEBGL · SHOWROOM</span>
+          </div>
+          <div class="worlds-tabs" role="tablist" aria-label="3D World Geometry Modes">
+            <button class="world-mode-btn active" data-wmode="showroom" type="button">Spatial Showroom</button>
+            <button class="world-mode-btn" data-wmode="architectural" type="button">Architectural Twin</button>
+            <button class="world-mode-btn" data-wmode="datacore" type="button">AI Data Core</button>
           </div>
           <div class="lattice-stage">
             <img src="../assets/systems_spatial_3d.jpg" alt="Dark obsidian and titanium spatial geometric sculpture">
             <canvas id="spatial-canvas" width="600" height="375" aria-label="Interactive 3D wireframe lattice"></canvas>
           </div>
           <div class="console-foot">
-            <span>Move cursor to inspect 3D telemetry mesh</span>
-            <span class="status-badge">Founder-Led</span>
+            <span>Move cursor or switch modes to inspect 3D mesh</span>
+            <span class="status-badge">Three.js + Blender GPU</span>
           </div>
         </div>
       </div>
@@ -241,6 +246,32 @@
       </div>
     </section>
 
+    <!-- Dedicated Interactive 3D Worlds Studio Band -->
+    <section id="spatial-worlds">
+      <div class="container">
+        <div class="worlds-banner">
+          <div class="worlds-media">
+            <img src="../assets/systems_spatial_3d.jpg" alt="DreamNova Interactive 3D Worlds and Blender Studio environment">
+          </div>
+          <div>
+            <div class="section-kicker" style="color:var(--emerald);">Signature Studio · Blender GPU + Three.js + Flow Cinema</div>
+            <h2>Interactive 3D Worlds That Turn Complex Products Into Experiences</h2>
+            <p style="color:var(--muted);margin-bottom:16px;">
+              Built for luxury real estate, architectural developments, flagship hardware, and high-ticket B2B brands. We combine cloud GPU Blender photorealism, browser-native WebGL/Three.js worlds, and Google Flow cinema storytelling—deployed straight into your flagship web experience.
+            </p>
+            <ul class="list-clean" style="margin:0 0 22px;">
+              <li><span class="check">✓</span><span>Browser-native interactive 3D showrooms (60fps desktop &amp; mobile)</span></li>
+              <li><span class="check">✓</span><span>Architectural digital twins &amp; photorealistic Blender flythroughs</span></li>
+              <li><span class="check">✓</span><span>Direct AI concierge voice/chat embedded right inside your 3D world</span></li>
+            </ul>
+            <a class="btn btn-primary btn-sm" href="https://wa.me/972584921492?text=Hi%20DreamNova%2C%20we%20want%20to%20scope%20an%20Interactive%203D%20World%20or%20Full%20High-Tech%20System." target="_blank" rel="noopener">
+              Scope a 3D World →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Paid Audit Entry -->
     <section id="audit">
       <div class="container">
@@ -331,8 +362,10 @@
     (function () {
       const c = document.getElementById('spatial-canvas');
       const ctx = c.getContext('2d');
+      const modeBadge = document.getElementById('spatial-mode-badge');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let mx = 0.25, my = 0.15, phase = 0;
+      let worldMode = 'showroom';
 
       c.addEventListener('pointermove', (e) => {
         const r = c.getBoundingClientRect();
@@ -340,14 +373,46 @@
         my = ((e.clientY - r.top) / r.height - 0.5) * 1.1;
       });
 
-      const pts = [];
-      for (let x = -2; x <= 2; x++) {
-        for (let y = -1; y <= 1; y++) {
-          for (let z = -1; z <= 1; z++) {
-            pts.push([x * 0.68, y * 0.68, z * 0.68]);
+      function buildPoints(mode) {
+        const out = [];
+        if (mode === 'architectural') {
+          for (let x = -2; x <= 2; x++) {
+            for (let y = -1; y <= 2; y++) {
+              for (let z = -1; z <= 1; z++) {
+                out.push([x * 0.58, y * 0.45 - 0.2, z * 0.85]);
+              }
+            }
+          }
+        } else if (mode === 'datacore') {
+          for (let i = 0; i < 42; i++) {
+            const phi = Math.acos(1 - 2 * (i + 0.5) / 42);
+            const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+            const rad = 1.45;
+            out.push([rad * Math.sin(phi) * Math.cos(theta), rad * Math.cos(phi), rad * Math.sin(phi) * Math.sin(theta)]);
+          }
+        } else {
+          for (let x = -2; x <= 2; x++) {
+            for (let y = -1; y <= 1; y++) {
+              for (let z = -1; z <= 1; z++) {
+                out.push([x * 0.68, y * 0.68, z * 0.68]);
+              }
+            }
           }
         }
+        return out;
       }
+
+      let pts = buildPoints(worldMode);
+      const modeLabels = { showroom: 'WEBGL · SHOWROOM', architectural: 'BLENDER · ARCH TWIN', datacore: 'AI · DATA CORE' };
+      document.querySelectorAll('.world-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.world-mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          worldMode = btn.dataset.wmode;
+          pts = buildPoints(worldMode);
+          if (modeBadge) modeBadge.textContent = modeLabels[worldMode] || 'INTERACTIVE 3D';
+        });
+      });
 
       function renderLattice() {
         const w = c.width, h = c.height;
@@ -363,12 +428,13 @@
           return [w / 2 + x1 * s, h / 2 + y2 * s, z2];
         });
 
-        ctx.strokeStyle = 'rgba(250, 250, 250, 0.18)';
+        ctx.strokeStyle = worldMode === 'datacore' ? 'rgba(34, 197, 94, 0.28)' : 'rgba(250, 250, 250, 0.20)';
         ctx.lineWidth = 1;
+        const linkDist = worldMode === 'datacore' ? 0.98 : 0.78;
         for (let i = 0; i < pts.length; i++) {
           for (let j = i + 1; j < pts.length; j++) {
             const d = Math.hypot(pts[i][0]-pts[j][0], pts[i][1]-pts[j][1], pts[i][2]-pts[j][2]);
-            if (d < 0.72) {
+            if (d < linkDist) {
               ctx.beginPath();
               ctx.moveTo(proj[i][0], proj[i][1]);
               ctx.lineTo(proj[j][0], proj[j][1]);
@@ -377,9 +443,9 @@
           }
         }
         proj.forEach(([sx, sy, sz], idx) => {
-          ctx.fillStyle = idx % 11 === 0 ? 'rgba(34, 197, 94, 0.9)' : 'rgba(250, 250, 250, 0.75)';
+          ctx.fillStyle = idx % 7 === 0 ? 'rgba(34, 197, 94, 0.92)' : 'rgba(250, 250, 250, 0.78)';
           ctx.beginPath();
-          ctx.arc(sx, sy, sz < 3.7 ? 2.6 : 1.7, 0, Math.PI * 2);
+          ctx.arc(sx, sy, sz < 3.7 ? 2.8 : 1.8, 0, Math.PI * 2);
           ctx.fill();
         });
         if (!reduceMotion) {

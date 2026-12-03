@@ -838,8 +838,61 @@ footer {
   gap: 10px;
 }
 
+/* Spatial 3D Worlds Showcase Card + Interactive Modes */
+.worlds-banner {
+  background: radial-gradient(640px 320px at 88% 15%, rgba(34, 197, 94, 0.08), transparent 65%), var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 34px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 30px;
+  align-items: center;
+}
+
+.worlds-media {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  aspect-ratio: 16 / 10;
+  background: #070709;
+}
+
+.worlds-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.worlds-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 16px 0;
+}
+
+.world-mode-btn {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.world-mode-btn.active {
+  background: #FAFAFA;
+  color: #09090B;
+  border-color: #FAFAFA;
+  font-weight: 600;
+}
+
 @media (max-width: 960px) {
-  .hero-grid, .showcase-split, .calc-card, .grid-3, .grid-2, .intake-box, .briefing-grid {
+  .hero-grid, .showcase-split, .calc-card, .grid-3, .grid-2, .intake-box, .briefing-grid, .worlds-banner {
     grid-template-columns: 1fr;
   }
   .founder-split { grid-template-columns: 180px 1fr; }
