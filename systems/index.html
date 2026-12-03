@@ -190,6 +190,57 @@
       </div>
     </section>
 
+    <!-- Spoken Briefing + Founder Executive Suit Card -->
+    <section id="briefing">
+      <div class="container">
+        <div class="briefing-grid">
+          <div class="video-reel-card">
+            <div>
+              <div class="section-kicker">Systems Architecture Briefing · 18 Seconds</div>
+              <h3 style="margin:0 0 8px;font-size:1.35rem;">One Unified Stack Under One Roof</h3>
+              <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+                Why stitched agency retainers leak pipeline—and how our connected AI growth system fixes it.
+              </p>
+            </div>
+            <div class="video-reel-inner">
+              <div class="video-reel-frame">
+                <video id="briefing-video-sys" src="../assets/demo-spokesperson-systems.mp4" poster="../assets/demo-spokesperson-systems-poster.jpg" controls playsinline preload="metadata"></video>
+              </div>
+              <button type="button" id="btn-play-sys" class="btn btn-primary btn-sm" style="width:100%;max-width:280px;">
+                ▶ Play Systems Briefing (Sound On)
+              </button>
+            </div>
+          </div>
+
+          <div class="founder-card">
+            <div class="founder-split">
+              <img class="founder-portrait-lg" src="../assets/david-founder-suit.jpg" alt="David Amor — Founder and Principal AI Architect at DreamNova">
+              <div>
+                <div class="section-kicker" style="color:var(--emerald);">Founder-Led Engineering</div>
+                <h2 style="font-size:clamp(1.55rem,2.4vw,2.15rem);margin-bottom:10px;">
+                  David Amor<br><span style="color:var(--muted);font-weight:500;font-size:1.05rem;">Founder &amp; Principal AI Architect</span>
+                </h2>
+                <p style="margin:0;color:var(--muted);font-size:0.93rem;">
+                  We accept at most three full-system builds per month so every AI voice line, flagship site, SEO graph, CRM workflow, commercial film, and 3D world ships at senior engineering quality.
+                </p>
+                <div class="founder-meta-list">
+                  <div class="founder-meta-item"><span class="check">✓</span><span>Full source code &amp; workflow ownership from Day 1</span></div>
+                  <div class="founder-meta-item"><span class="check">✓</span><span>$495 5-day architecture audit credited 100% to build</span></div>
+                  <div class="founder-meta-item"><span class="check">✓</span><span>Direct WhatsApp &amp; email access throughout sprint</span></div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <a class="btn btn-primary btn-sm" href="https://wa.me/972584921492?text=Hi%20David%2C%20I%27d%20like%20to%20scope%20a%20Full%20High-Tech%20AI%20System%20or%20%24495%20Audit." target="_blank" rel="noopener">
+                    Message David on WhatsApp →
+                  </a>
+                  <a class="btn btn-secondary btn-sm" href="mailto:david@dreamnova.tech">david@dreamnova.tech</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Paid Audit Entry -->
     <section id="audit">
       <div class="container">
@@ -221,7 +272,7 @@
               Every system is architected directly by senior engineers. Share your company profile for a scoped architecture reply within 24 hours.
             </p>
             <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#09090B;">
-              <img src="../assets/david-portrait-176.webp" alt="David Amor" width="54" height="54" style="border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);">
+              <img src="../assets/david-founder-suit.jpg" alt="David Amor" width="58" height="58" style="border-radius:50%;object-fit:cover;object-position:top center;border:1px solid var(--border-strong);">
               <div>
                 <strong style="display:block;">David Amor — Principal Architect</strong>
                 <span style="color:var(--muted);font-size:0.84rem;">Direct desk: <a href="mailto:david@dreamnova.tech" style="color:#FAFAFA;text-decoration:underline;">david@dreamnova.tech</a></span>
@@ -352,6 +403,22 @@
         const subj = encodeURIComponent('DreamNova High-Tech Systems Application');
         window.location.href = `mailto:david@dreamnova.tech?subject=${subj}&body=${encodeURIComponent(sysMsg())}`;
       });
+
+      const vidSys = document.getElementById('briefing-video-sys');
+      const playSys = document.getElementById('btn-play-sys');
+      if (vidSys && playSys) {
+        playSys.addEventListener('click', () => {
+          vidSys.muted = false;
+          if (vidSys.paused) {
+            vidSys.play().catch(() => {});
+            playSys.textContent = '⏸ Pause Briefing';
+          } else {
+            vidSys.pause();
+            playSys.textContent = '▶ Play Systems Briefing (Sound On)';
+          }
+        });
+        vidSys.addEventListener('ended', () => { playSys.textContent = '↻ Replay Briefing'; });
+      }
     })();
   </script>
 </body>

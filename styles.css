@@ -759,10 +759,90 @@ footer {
   height: 100%;
 }
 
+/* Briefing Video + Founder Suit Section */
+.briefing-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.video-reel-card,
+.founder-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.video-reel-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.video-reel-frame {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #070709;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+}
+
+.video-reel-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.founder-split {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 26px;
+  align-items: center;
+}
+
+.founder-portrait-lg {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
+}
+
+.founder-meta-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: #D4D4D8;
+}
+
+.founder-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 960px) {
-  .hero-grid, .showcase-split, .calc-card, .grid-3, .grid-2, .intake-box {
+  .hero-grid, .showcase-split, .calc-card, .grid-3, .grid-2, .intake-box, .briefing-grid {
     grid-template-columns: 1fr;
   }
+  .founder-split { grid-template-columns: 180px 1fr; }
   .trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .guarantee-banner { flex-direction: column; align-items: flex-start; }
 }
@@ -773,7 +853,9 @@ footer {
   .topbar-inner .btn-sm { width: auto; padding: 8px 14px; font-size: 0.8rem; }
   .hero { min-height: auto; padding: 26px 0 44px; }
   section { padding: 52px 0; }
-  .calc-card, .intake-box, .card, .showcase-copy { padding: 22px; }
+  .calc-card, .intake-box, .card, .showcase-copy, .video-reel-card, .founder-card { padding: 22px; }
+  .founder-split { grid-template-columns: 1fr; }
+  .founder-portrait-lg { max-width: 220px; }
   .hero-actions .btn,
   .card .btn,
   .guarantee-banner .btn,

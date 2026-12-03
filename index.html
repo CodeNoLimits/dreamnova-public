@@ -127,6 +127,57 @@
       </div>
     </section>
 
+    <!-- Spoken Briefing Video + Founder Executive Suit Card -->
+    <section id="briefing">
+      <div class="container">
+        <div class="briefing-grid">
+          <div class="video-reel-card">
+            <div>
+              <div class="section-kicker">Executive Briefing · 18 Seconds</div>
+              <h3 style="margin:0 0 8px;font-size:1.35rem;">See the Exact Sprint Breakdown</h3>
+              <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+                How our 24/7 AI Voice &amp; Lead Engine stops after-hours call leakage for $990 flat.
+              </p>
+            </div>
+            <div class="video-reel-inner">
+              <div class="video-reel-frame">
+                <video id="briefing-video-990" src="./assets/demo-spokesperson-990.mp4" poster="./assets/demo-spokesperson-990-poster.jpg" controls playsinline preload="metadata"></video>
+              </div>
+              <button type="button" id="btn-play-briefing" class="btn btn-primary btn-sm" style="width:100%;max-width:280px;">
+                ▶ Play Briefing (Sound On)
+              </button>
+            </div>
+          </div>
+
+          <div class="founder-card">
+            <div class="founder-split">
+              <img class="founder-portrait-lg" src="./assets/david-founder-suit.jpg" alt="David Amor — Founder and Principal AI Architect at DreamNova">
+              <div>
+                <div class="section-kicker" style="color:var(--emerald);">Direct Principal Engineering</div>
+                <h2 style="font-size:clamp(1.55rem,2.4vw,2.15rem);margin-bottom:10px;">
+                  David Amor<br><span style="color:var(--muted);font-weight:500;font-size:1.05rem;">Founder &amp; Principal AI Architect</span>
+                </h2>
+                <p style="margin:0;color:var(--muted);font-size:0.93rem;">
+                  You work directly with the architect writing and testing your production voice, CRM, and conversion infrastructure—zero bloated agency layers or handoffs to junior contractors.
+                </p>
+                <div class="founder-meta-list">
+                  <div class="founder-meta-item"><span class="check">✓</span><span>Custom deployment inside your own accounts</span></div>
+                  <div class="founder-meta-item"><span class="check">✓</span><span>Direct response systems engineered for US ROI</span></div>
+                  <div class="founder-meta-item"><span class="check">✓</span><span>Written spec checks verified before handoff</span></div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <a class="btn btn-primary btn-sm" href="https://wa.me/972584921492?text=Hi%20David%2C%20I%20saw%20dreamnova.tech%20and%20want%20to%20launch%20the%20%24990%20AI%20Sprint." target="_blank" rel="noopener">
+                    Message David on WhatsApp →
+                  </a>
+                  <a class="btn btn-secondary btn-sm" href="mailto:david@dreamnova.tech">david@dreamnova.tech</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ROI Calculator -->
     <section id="roi">
       <div class="container">
@@ -281,7 +332,7 @@
               Complete these three fields to open an instant engineering brief directly with David &amp; our team.
             </p>
             <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#09090B;">
-              <img src="./assets/david-portrait-176.webp" alt="David Amor — Principal Architect" width="54" height="54" style="border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);">
+              <img src="./assets/david-founder-suit.jpg" alt="David Amor — Principal Architect" width="58" height="58" style="border-radius:50%;object-fit:cover;object-position:top center;border:1px solid var(--border-strong);">
               <div>
                 <strong style="display:block;">David Amor — Principal Architect</strong>
                 <span style="color:var(--muted);font-size:0.84rem;">Direct email: <a href="mailto:david@dreamnova.tech" style="color:#FAFAFA;text-decoration:underline;">david@dreamnova.tech</a></span>
@@ -503,6 +554,22 @@
         const subj = encodeURIComponent('DreamNova US AI Sprint Inquiry ($990 / Systems)');
         window.location.href = `mailto:david@dreamnova.tech?subject=${subj}&body=${encodeURIComponent(buildMessage())}`;
       });
+
+      const vid = document.getElementById('briefing-video-990');
+      const playBtn = document.getElementById('btn-play-briefing');
+      if (vid && playBtn) {
+        playBtn.addEventListener('click', () => {
+          vid.muted = false;
+          if (vid.paused) {
+            vid.play().catch(() => {});
+            playBtn.textContent = '⏸ Pause Briefing';
+          } else {
+            vid.pause();
+            playBtn.textContent = '▶ Play Briefing (Sound On)';
+          }
+        });
+        vid.addEventListener('ended', () => { playBtn.textContent = '↻ Replay Briefing'; });
+      }
     })();
   </script>
 </body>
