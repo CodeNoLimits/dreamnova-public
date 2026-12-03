@@ -1,623 +1,509 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DreamNova — Sparse-tensor runtime. Target: 75% less VRAM.</title>
-<meta name="description" content="DreamNova builds the runtime primitive that sits one layer above memory-disaggregated AI servers. A sparse-tensor routing layer targeting 75% VRAM reduction at iso-quality inference. Jerusalem-based deep-tech.">
-<meta property="og:title" content="DreamNova — Sparse-tensor runtime · target: 75% less VRAM">
-<meta property="og:description" content="Software primitive. Architecture-independent. Built in Jerusalem.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#00d4ff">
-
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
-
-  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
-  body {
-    background:#05080f; color:#e2e8f0; font-family:'Inter', -apple-system, sans-serif;
-    line-height:1.6; min-height:100vh; overflow-x:hidden;
-    font-feature-settings: "ss01", "cv01";
-  }
-
-  body::before {
-    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:
-      radial-gradient(ellipse 800px 600px at 20% 10%, rgba(0,212,255,0.08), transparent 60%),
-      radial-gradient(ellipse 700px 500px at 80% 70%, rgba(124,58,237,0.06), transparent 60%);
-  }
-  main { position:relative; z-index:1; }
-
-  /* HEADER */
-  header {
-    position:fixed; top:0; left:0; right:0; z-index:50;
-    background:rgba(5,8,15,0.78); backdrop-filter:blur(14px);
-    border-bottom:1px solid rgba(148,163,184,0.08);
-  }
-  .nav {
-    max-width:1280px; margin:0 auto; padding:20px 40px;
-    display:flex; justify-content:space-between; align-items:center;
-  }
-  .brand { font-family:'JetBrains Mono', monospace; font-weight:700; letter-spacing:0.32em; font-size:15px; color:#00d4ff; }
-  .brand b { color:#7c3aed; }
-  .nav-links { display:flex; gap:32px; font-size:13px; font-family:'JetBrains Mono', monospace; letter-spacing:0.12em; text-transform:uppercase; }
-  .nav-links a { color:#94a3b8; text-decoration:none; transition:color 0.2s; }
-  .nav-links a:hover { color:#00d4ff; }
-  @media (max-width:820px) { .nav-links { display:none; } }
-
-  /* SECTIONS */
-  section { padding:140px 40px 80px; max-width:1280px; margin:0 auto; }
-  section + section { padding-top:60px; }
-
-  /* HERO */
-  .hero { min-height:90vh; display:flex; flex-direction:column; justify-content:center; }
-  .eyebrow {
-    font-family:'JetBrains Mono', monospace; font-size:13px; color:#00d4ff;
-    letter-spacing:0.3em; text-transform:uppercase; margin-bottom:24px;
-  }
-  h1 {
-    font-size:clamp(48px, 8vw, 110px); line-height:0.95; font-weight:800;
-    letter-spacing:-0.04em; color:#f8fafc; margin-bottom:32px; max-width:1100px;
-  }
-  h1 .accent { color:#00d4ff; }
-  .hero-tagline {
-    font-size:clamp(20px, 2.2vw, 28px); line-height:1.4; color:#cbd5e1;
-    font-weight:300; max-width:920px; margin-bottom:44px;
-  }
-  .hero-tagline strong { color:#f8fafc; font-weight:600; }
-  .hero-tagline em { color:#a78bfa; font-style:normal; }
-  .cta-row { display:flex; gap:18px; flex-wrap:wrap; }
-  .cta {
-    display:inline-flex; align-items:center; gap:14px;
-    padding:18px 32px; border-radius:8px;
-    background:linear-gradient(135deg, rgba(0,212,255,0.12), rgba(124,58,237,0.14));
-    border:1px solid rgba(0,212,255,0.4);
-    color:#f8fafc; text-decoration:none; font-weight:500;
-    font-family:'JetBrains Mono', monospace; font-size:13px;
-    letter-spacing:0.18em; text-transform:uppercase;
-    transition:all 0.25s;
-  }
-  .cta.secondary { background:transparent; border-color:rgba(148,163,184,0.25); color:#cbd5e1; }
-  .cta:hover {
-    border-color:#00d4ff; transform:translateY(-2px);
-    box-shadow:0 12px 30px -10px rgba(0,212,255,0.3);
-  }
-
-  /* SECTION HEADERS */
-  h2 {
-    font-size:clamp(36px, 5vw, 64px); font-weight:700; color:#f8fafc;
-    letter-spacing:-0.03em; line-height:1.05; margin-bottom:20px;
-  }
-  h2 em { color:#00d4ff; font-style:normal; }
-  h2 .v { color:#7c3aed; font-style:normal; }
-  .lead {
-    font-size:clamp(17px, 1.5vw, 21px); color:#cbd5e1; font-weight:400;
-    line-height:1.55; max-width:920px; margin-bottom:48px;
-  }
-  .lead strong { color:#f8fafc; font-weight:600; }
-
-  /* GRID & CARDS */
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:22px; }
-  .card {
-    background:linear-gradient(135deg, rgba(0,212,255,0.04) 0%, rgba(124,58,237,0.05) 100%);
-    border:1px solid rgba(0,212,255,0.15); border-radius:14px; padding:32px 30px;
-    transition:transform 0.25s, border-color 0.25s;
-  }
-  .card.violet { border-color:rgba(124,58,237,0.22); }
-  .card:hover { transform:translateY(-4px); border-color:rgba(0,212,255,0.4); }
-  .card .num {
-    font-family:'JetBrains Mono', monospace; font-size:11px; color:#00d4ff;
-    letter-spacing:0.3em; text-transform:uppercase; margin-bottom:14px;
-  }
-  .card.violet .num { color:#7c3aed; }
-  .card h3 {
-    font-size:24px; font-weight:600; color:#f8fafc; margin-bottom:12px;
-    letter-spacing:-0.01em; line-height:1.2;
-  }
-  .card p { font-size:16px; color:#cbd5e1; line-height:1.55; }
-
-  /* BENCHMARK TABLE */
-  .bench-wrap {
-    background:linear-gradient(135deg, rgba(0,212,255,0.04), rgba(124,58,237,0.05));
-    border:1px solid rgba(0,212,255,0.15);
-    border-radius:16px; padding:36px;
-    overflow-x:auto;
-  }
-  .bench-table { width:100%; border-collapse:collapse; min-width:700px; }
-  .bench-table th, .bench-table td {
-    padding:14px 18px; text-align:left;
-    border-bottom:1px solid rgba(148,163,184,0.1);
-    font-size:15px;
-  }
-  .bench-table th {
-    font-family:'JetBrains Mono', monospace; font-size:11px;
-    color:#94a3b8; letter-spacing:0.18em; text-transform:uppercase;
-    border-bottom:1px solid rgba(148,163,184,0.25);
-  }
-  .bench-table td.metric { font-family:'JetBrains Mono', monospace; font-size:14px; color:#f8fafc; }
-  .bench-table td.target { font-family:'JetBrains Mono', monospace; font-size:14px; color:#00d4ff; font-weight:600; }
-  .bench-table tr:hover td { background:rgba(0,212,255,0.03); }
-  .bench-source {
-    display:flex; align-items:center; gap:10px;
-    font-family:'JetBrains Mono', monospace; font-size:12px;
-    color:#64748b; margin-top:14px; padding-top:14px;
-    border-top:1px solid rgba(148,163,184,0.08);
-  }
-  .badge-projected {
-    display:inline-block; padding:3px 10px;
-    background:rgba(124,58,237,0.15); color:#a78bfa;
-    border:1px solid rgba(124,58,237,0.4);
-    border-radius:4px; font-family:'JetBrains Mono', monospace;
-    font-size:10px; letter-spacing:0.2em; text-transform:uppercase;
-    font-weight:600;
-  }
-  .badge-published {
-    display:inline-block; padding:3px 10px;
-    background:rgba(0,212,255,0.10); color:#00d4ff;
-    border:1px solid rgba(0,212,255,0.35);
-    border-radius:4px; font-family:'JetBrains Mono', monospace;
-    font-size:10px; letter-spacing:0.2em; text-transform:uppercase;
-    font-weight:600;
-  }
-  .bench-disclosure {
-    margin-top:24px; padding:20px 24px;
-    background:rgba(124,58,237,0.06);
-    border-left:3px solid #7c3aed;
-    border-radius:6px;
-    font-size:14px; color:#cbd5e1; line-height:1.55;
-  }
-  .bench-disclosure strong { color:#a78bfa; }
-
-  /* MILESTONE TIMELINE */
-  .milestones { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-top:32px; }
-  .ms { padding:24px 26px; background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.18); border-radius:12px; }
-  .ms.v { background:rgba(124,58,237,0.05); border-color:rgba(124,58,237,0.25); }
-  .ms .when { font-family:'JetBrains Mono', monospace; font-size:11px; color:#00d4ff; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:10px; }
-  .ms.v .when { color:#a78bfa; }
-  .ms h4 { font-size:18px; color:#f8fafc; font-weight:600; margin-bottom:6px; }
-  .ms p { font-size:14px; color:#94a3b8; line-height:1.5; }
-
-  /* TEAM */
-  .team-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:24px; }
-  .person {
-    background:linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.06));
-    border:1px solid rgba(148,163,184,0.15);
-    border-radius:16px; padding:32px;
-  }
-  .person.violet { border-color:rgba(124,58,237,0.25); }
-  .person.dashed {
-    border-style:dashed; background:linear-gradient(135deg, rgba(124,58,237,0.04), rgba(0,212,255,0.04));
-  }
-  .avatar {
-    width:80px; height:80px; border-radius:50%;
-    background:linear-gradient(135deg, #00d4ff, #7c3aed);
-    display:flex; align-items:center; justify-content:center;
-    font-size:30px; font-weight:700; color:#05080f; margin-bottom:20px;
-    letter-spacing:-0.02em;
-  }
-  .avatar.dashed-circle {
-    background:#0e1428;
-    border:2px dashed #7c3aed;
-    color:#a78bfa; font-size:30px;
-  }
-  .person h4 { font-size:24px; font-weight:700; color:#f8fafc; margin-bottom:6px; letter-spacing:-0.02em; }
-  .person .role {
-    font-size:13px; color:#00d4ff; font-family:'JetBrains Mono', monospace;
-    letter-spacing:0.18em; text-transform:uppercase; margin-bottom:18px;
-  }
-  .person.violet .role { color:#a78bfa; }
-  .person p { font-size:15px; color:#cbd5e1; line-height:1.55; margin-bottom:14px; }
-  .person ul { list-style:none; padding:0; margin-top:8px; }
-  .person li {
-    font-size:14px; color:#94a3b8; padding:6px 0 6px 22px;
-    position:relative; line-height:1.5;
-  }
-  .person li::before {
-    content:''; position:absolute; left:4px; top:13px; width:6px; height:6px;
-    background:#00d4ff; border-radius:50%;
-  }
-  .person.violet li::before { background:#7c3aed; }
-
-  /* TRACTION */
-  .traction { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:22px; }
-  .stat-card {
-    background:linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.06));
-    border:1px solid rgba(0,212,255,0.18); border-radius:14px;
-    padding:32px;
-  }
-  .stat {
-    font-size:clamp(48px, 5vw, 76px); font-weight:800; color:#00d4ff;
-    line-height:1; letter-spacing:-0.04em; margin-bottom:14px;
-  }
-  .stat.violet { color:#7c3aed; }
-  .label { font-size:14px; color:#cbd5e1; line-height:1.5; }
-
-  /* CONTACT */
-  .contact-box {
-    background:linear-gradient(135deg, rgba(0,212,255,0.06), rgba(124,58,237,0.07));
-    border:1px solid rgba(0,212,255,0.25); border-radius:18px;
-    padding:42px;
-  }
-  .contact-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:28px; }
-  .item .lbl {
-    font-family:'JetBrains Mono', monospace; font-size:11px; color:#94a3b8;
-    letter-spacing:0.22em; text-transform:uppercase; margin-bottom:8px;
-  }
-  .item .val { font-size:18px; color:#f8fafc; }
-  .item .val a { color:#00d4ff; text-decoration:none; }
-  .item .val a:hover { text-decoration:underline; }
-
-  .ip-note {
-    margin-top:36px; padding:24px 28px;
-    background:rgba(124,58,237,0.06);
-    border-left:3px solid #7c3aed; border-radius:6px;
-  }
-  .ip-note .label {
-    font-family:'JetBrains Mono', monospace; font-size:11px; color:#a78bfa;
-    letter-spacing:0.22em; text-transform:uppercase; margin-bottom:10px;
-    display:block;
-  }
-  .ip-note p { font-size:14px; color:#cbd5e1; line-height:1.55; }
-
-  /* FOOTER */
-  footer {
-    border-top:1px solid rgba(148,163,184,0.08); margin-top:80px;
-    padding:40px; text-align:center;
-    font-size:13px; color:#475569; font-family:'JetBrains Mono', monospace;
-    letter-spacing:0.12em;
-    display:flex; flex-direction:column; gap:8px;
-    background:rgba(5,8,15,0.6);
-  }
-
-  @media (max-width:720px) {
-    section { padding:100px 24px 60px; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DreamNova — $990 One-Shot AI Voice &amp; Lead Engine | Live in 72 Hours</title>
+  <meta name="description" content="Stop losing high-value US clients to missed calls and slow follow-up. Deploy your 24/7 AI Voice &amp; Lead Engine in 72 hours for $990 flat.">
+  <meta property="og:title" content="DreamNova — $990 One-Shot AI Voice &amp; Lead Engine">
+  <meta property="og:description" content="24/7 AI Voice Receptionist &amp; under-60s lead response engineered for US businesses. Live in 72 hours, zero retainer lock-in.">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./">
+        <img src="./assets/logo.svg" alt="DreamNova" width="30" height="30">
+        <span>DREAMNOVA</span>
+        <span class="brand-tag">US Studio</span>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#console">Live Engine</a>
+        <a href="#roi">ROI Math</a>
+        <a href="#pricing">Pricing</a>
+        <a href="./systems/" class="nav-pill">High-Tech Systems →</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="#deploy">Deploy in 72h</a>
+    </div>
+  </header>
 
-<header>
-  <nav class="nav">
-    <a href="#top" class="brand">DREAM<b>NOVA</b></a>
-    <div class="nav-links">
-      <a href="#what">Approach</a>
-      <a href="#bench">Benchmarks</a>
-      <a href="#team">Team</a>
-      <a href="/DreamNova_Technical_Brief_v1.pdf" target="_blank">Brief</a>
-      <a href="https://github.com/CodeNoLimits/dreamnova-bench" target="_blank">Code</a>
-      <a href="#contact">Contact</a>
-    </div>
-  </nav>
-</header>
+  <main>
+    <!-- Hero + Live Interactive Voice & Lead Engine Console -->
+    <section class="hero" id="console">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>4 One-Shot Sprint Slots Open This Week</span>
+          </div>
+          <h1>
+            Stop Losing Clients to <span class="serif-accent">Missed Calls</span>.
+            Own Your AI Engine for $990 Flat.
+          </h1>
+          <p class="hero-sub">
+            US service firms miss 20–40% of inbound inquiries after hours or between meetings.
+            We engineer, connect to your calendar, and deploy your custom <strong>24/7 AI Voice &amp; Lead Engine</strong>
+            in 72 hours—zero mandatory monthly agency retainer.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://wa.me/972584921492?text=Hi%20DreamNova%2C%20I%20want%20the%20%24990%20One-Shot%20AI%20Sprint%20for%20my%20US%20business." target="_blank" rel="noopener">
+              Start on WhatsApp →
+            </a>
+            <a class="btn btn-secondary" href="./systems/">
+              Full High-Tech Systems
+            </a>
+          </div>
+          <div class="trust-strip">
+            <div class="trust-item">
+              <strong>&lt; 60 sec</strong>
+              <span>Lead response</span>
+            </div>
+            <div class="trust-item">
+              <strong>72 Hours</strong>
+              <span>Production deploy</span>
+            </div>
+            <div class="trust-item">
+              <strong>$990 Flat</strong>
+              <span>Zero lock-in</span>
+            </div>
+            <div class="trust-item">
+              <strong>US Timezones</strong>
+              <span>24/7 voice coverage</span>
+            </div>
+          </div>
+        </div>
 
-<main>
+        <!-- Showstopper 1: Live Interactive AI Voice Console -->
+        <div class="console-frame">
+          <div class="console-head">
+            <div class="chrome-dots"><i></i><i></i><i></i></div>
+            <span>DREAMNOVA ENGINE · LIVE TRACE</span>
+            <button id="replay-call" type="button" style="background:none;border:1px solid rgba(255,255,255,0.16);color:#FAFAFA;border-radius:999px;padding:2px 9px;font-family:inherit;font-size:0.68rem;cursor:pointer;">Replay Call ↻</button>
+          </div>
 
-<!-- HERO -->
-<section class="hero" id="top">
-  <div class="eyebrow">Jerusalem · Israel · 2026 · Pre-USPTO Wave 1</div>
-  <h1>Target: <span class="accent">75%</span> less VRAM.<br>Same model quality.</h1>
-  <p class="hero-tagline">
-    DreamNova builds a <strong>sparse-tensor runtime</strong> that drops in above the existing AI inference stack.
-    Architecture-independent. <em>Method claim, not a chip claim.</em>
-  </p>
-  <div class="cta-row">
-    <a href="#contact" class="cta">Speak with the founder</a>
-    <a href="/DreamNova_Technical_Brief_v1.pdf" target="_blank" class="cta secondary">Read technical brief →</a>
-    <a href="https://github.com/CodeNoLimits/dreamnova-bench" target="_blank" class="cta secondary">Run the benchmark →</a>
-  </div>
-</section>
+          <div class="console-tabs" role="tablist" aria-label="Sample Industry Flows">
+            <button class="tab-btn active" data-flow="law" type="button">Law Firm</button>
+            <button class="tab-btn" data-flow="hvac" type="button">HVAC / Trades</button>
+            <button class="tab-btn" data-flow="clinic" type="button">Medical Clinic</button>
+          </div>
 
-<!-- WHAT -->
-<section id="what">
-  <div class="eyebrow">Approach · 01</div>
-  <h2>One software primitive.<br><em>Three compounding moats.</em></h2>
-  <p class="lead">
-    The seed thesis rests on a single anchor: a runtime primitive that sits one layer above memory-disaggregated AI servers
-    (Majestic-class, UniFabriX-class). Three additional patent-candidates compound around it as the company matures.
-    <strong>No chip swap required. No vendor lock-in.</strong>
-  </p>
+          <div class="console-wave">
+            <div class="wave-box">
+              <div class="wave-meta">
+                <span id="call-label" style="color:#FAFAFA;">INBOUND CALL · PICKUP 0.4s</span>
+                <span id="call-timer" style="color:var(--emerald);">00:14 · ACTIVE</span>
+              </div>
+              <canvas id="voice-wave" class="wave-canvas" width="520" height="54" aria-label="Interactive AI acoustic waveform"></canvas>
+            </div>
+          </div>
 
-  <div class="grid">
-    <div class="card">
-      <div class="num">Anchor 01 · Seed focus</div>
-      <h3>Sparse-tensor runtime</h3>
-      <p>Materializes only the active inference path in VRAM at runtime — the inactive remainder is reconstructed
-      on-demand from a learned topological prior. Method claim, architecture-independent.</p>
-    </div>
-    <div class="card">
-      <div class="num">Anchor 02 · Year 2</div>
-      <h3>Polymorphic compiler</h3>
-      <p>A Rust-MIR compiler that emits routed binaries. Composes with the runtime to produce
-      moving-target inference graphs — defensible against side-channel attacks.</p>
-    </div>
-    <div class="card violet">
-      <div class="num">Anchor 03 · Compliance</div>
-      <h3>Constitutional hypervisor</h3>
-      <p>ZKP-verified AI controls. EU AI Act high-risk systems will be required to buy this class
-      of constitutional / verifiable AI controls from August 2026 onward.</p>
-    </div>
-    <div class="card violet">
-      <div class="num">Anchor 04 · Post-quantum</div>
-      <h3>ZK-SNARK identity</h3>
-      <p>Sub-200 ms identity primitive for the post-quantum migration. NIST PQC mandates lattice / ZKP
-      rotation across enterprise infrastructure by 2030.</p>
-    </div>
-  </div>
-</section>
+          <div class="transcript-feed" id="transcript-feed"></div>
 
-<!-- BENCHMARK PLAN -->
-<section id="bench">
-  <div class="eyebrow">Benchmark plan · 02</div>
-  <h2>What we will <em>measure</em>,<br>and against what.</h2>
-  <p class="lead">
-    DreamNova is pre-prototype. The runtime is a method claim; no patent application has been filed yet.
-    What follows is the <strong>Year-1 benchmark plan</strong> — the measurements we will publish post-filing,
-    the hardware they will run on, and the published baselines they will be compared against.
-    <strong>All numbers below labelled "Projected" are design targets, not measured results.</strong>
-  </p>
-
-  <div class="bench-wrap">
-    <table class="bench-table">
-      <thead>
-        <tr>
-          <th>Metric</th>
-          <th>Baseline (published)</th>
-          <th>ASL design target</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="metric">VRAM footprint · 7B-class model · iso-quality</td>
-          <td>Dense FP16 baseline · ~14 GB</td>
-          <td class="target">~3.5 GB · 75% reduction</td>
-          <td><span class="badge-projected">Projected</span></td>
-        </tr>
-        <tr>
-          <td class="metric">VRAM footprint · 70B-class model · iso-quality</td>
-          <td>Dense FP16 baseline · ~140 GB</td>
-          <td class="target">~35 GB · 75% reduction</td>
-          <td><span class="badge-projected">Projected</span></td>
-        </tr>
-        <tr>
-          <td class="metric">Quality delta (perplexity, MMLU, GSM8K)</td>
-          <td>Dense baseline · 0.0</td>
-          <td class="target">Within ±2% of dense baseline</td>
-          <td><span class="badge-projected">Projected</span></td>
-        </tr>
-        <tr>
-          <td class="metric">Inference latency overhead</td>
-          <td>Dense baseline · 1.00x</td>
-          <td class="target">Target ≤ 1.10x (10% overhead ceiling)</td>
-          <td><span class="badge-projected">Projected</span></td>
-        </tr>
-        <tr>
-          <td class="metric">vLLM PagedAttention · published memory savings</td>
-          <td>~20–30% over naive batching</td>
-          <td>Composes with vLLM</td>
-          <td><span class="badge-published">Published baseline</span></td>
-        </tr>
-        <tr>
-          <td class="metric">FlashAttention-2 · published throughput gain</td>
-          <td>~2x on long sequences</td>
-          <td>Orthogonal — both compose with ASL</td>
-          <td><span class="badge-published">Published baseline</span></td>
-        </tr>
-        <tr>
-          <td class="metric">Hardware target</td>
-          <td>—</td>
-          <td class="target">Single H100 80GB · single L40S · M-series Apple</td>
-          <td><span class="badge-projected">Year-1 plan</span></td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="bench-source">
-      <span>Baselines: vLLM (Kwon et al., 2023) · FlashAttention-2 (Dao, 2023) · Industry-standard inference benchmarks.</span>
-    </div>
-
-    <div class="bench-disclosure" style="margin-bottom:18px;">
-      <strong style="color:#0891b2;">Live · public reference implementation</strong>
-      &nbsp;—&nbsp; the measurement methodology used for these rows is shipped publicly today on
-      <a href="https://github.com/CodeNoLimits/dreamnova-bench" target="_blank" style="color:#00d4ff;">github.com/CodeNoLimits/dreamnova-bench</a>.
-      Reviewers can clone the repo, run <code style="font-family:'JetBrains Mono', monospace; background:rgba(0,212,255,0.08); padding:2px 6px; border-radius:3px; color:#0891b2;">python3 bench.py</code>
-      on their own machine and reproduce the dense baseline numbers in under five minutes.
-      The repository ships a Switch-style top-K activation reference baseline alongside — making the gap to the
-      DreamNova design target visible and quantifiable.
-    </div>
-
-    <div class="bench-disclosure">
-      <strong>Honesty disclosure.</strong>
-      All "ASL design target" rows are <strong>theoretical projections</strong> derived from the patent claim and sparse-MoE literature.
-      They are not measured results. The Year-1 milestone is precisely to publish the measured numbers on a Tier-1 inference partner's
-      stack, with reproducible methodology, after a first patent filing.
-    </div>
-  </div>
-
-  <div class="milestones">
-    <div class="ms">
-      <div class="when">Q2 2026 · Now</div>
-      <h4>USPTO Wave 1</h4>
-      <p>File the four anchor patent-candidates as provisionals (not filed yet as of November 2026). ILPO review in parallel. BIRD Foundation submission 14 May.</p>
-    </div>
-    <div class="ms">
-      <div class="when">Q3 2026</div>
-      <h4>Seed close + first hires</h4>
-      <p>$3–5M seed round closed with deep-tech lead. ML-Systems Lead, Inference Engineering Lead, IP Counsel open.</p>
-    </div>
-    <div class="ms v">
-      <div class="when">Q4 2026</div>
-      <h4>First measured benchmark</h4>
-      <p>First-silicon runtime integration with a Tier-1 inference partner. Published methodology, reproducible measurements.</p>
-    </div>
-    <div class="ms v">
-      <div class="when">Q1–Q2 2027</div>
-      <h4>Series A scoping</h4>
-      <p>EIC Accelerator close (€2.5M). Open commercial licensing of cross-patents. Series A on benchmark-validated traction.</p>
-    </div>
-  </div>
-</section>
-
-<!-- WHY NOW -->
-<section id="why-now">
-  <div class="eyebrow">Why now · 03</div>
-  <h2>Four forces, <em>one infrastructure layer.</em></h2>
-  <p class="lead">
-    Frontier model parameter counts double roughly every six months. Memory bandwidth and rack interconnect do not.
-    At the same time, post-quantum migration deadlines and EU AI Act compliance windows land on the same compute budget.
-    DreamNova sits at the intersection.
-  </p>
-
-  <div class="grid">
-    <div class="card">
-      <div class="num">Force 01 · Compute crunch</div>
-      <h3>The memory wall</h3>
-      <p>HBM3 capacity grows ~1.7× per year, while frontier model parameters grow ~10× per year. Memory has become the binding constraint, not FLOPs.</p>
-    </div>
-    <div class="card violet">
-      <div class="num">Force 02 · Post-quantum</div>
-      <h3>NIST PQC migration</h3>
-      <p>NIST PQC selection finalized · NSA CNSA 2.0 deadlines set · enterprises must rotate to lattice / ZKP primitives across the stack by 2030.</p>
-    </div>
-    <div class="card">
-      <div class="num">Force 03 · Regulation</div>
-      <h3>EU AI Act · 02 Aug 2026</h3>
-      <p>High-risk AI systems must demonstrate verifiable controls. Constitutional / ZKP-verifiable AI controls become a procurement requirement.</p>
-    </div>
-    <div class="card violet">
-      <div class="num">Force 04 · Memory-wall thesis</div>
-      <h3>Ecosystem alignment</h3>
-      <p>Memory-disaggregation startups (Majestic Labs, UniFabriX, NeuroBlade) have taken the silicon side. DreamNova is the runtime primitive that sits one layer above.</p>
-    </div>
-  </div>
-</section>
-
-<!-- TEAM -->
-<section id="team">
-  <div class="eyebrow">Team · 04</div>
-  <h2>Two founders. <em>Three roles to close.</em></h2>
-  <p class="lead">
-    Honest framing: DreamNova is two people deep on the IP. The seed funds the three hires that take us from research-stage
-    to a venture-backed company — the gap is identified, not hidden.
-  </p>
-
-  <div class="team-grid">
-    <div class="person">
-      <div class="avatar">DA</div>
-      <h4>David Amor</h4>
-      <div class="role">Founder · CEO · Inventor of record</div>
-      <p>Founder, builder, and operator. Designed and shipped the patent canon between 2024–2026 from Jerusalem.
-      Quantified shipping cadence — execution capacity is the team's load-bearing signal until the seed hires close.</p>
-      <ul>
-        <li><strong style="color:#f8fafc;">Shipping velocity:</strong> 167 repositories created on
-          <a href="https://github.com/CodeNoLimits" target="_blank" style="color:#00d4ff; text-decoration:none;">github.com/CodeNoLimits</a>
-          across 2024–2026 (110 public, 57 private)</li>
-        <li><strong style="color:#f8fafc;">Inventor of record</strong> on the lead anchor patent-candidate</li>
-        <li><strong style="color:#f8fafc;">Direct relationships</strong> with IIA Tnufa + BIRD Foundation programme officers</li>
-        <li><strong style="color:#f8fafc;">Production launches:</strong>
-          <a href="https://leecut-max.vercel.app" target="_blank" style="color:#00d4ff; text-decoration:none;">LeeCut Max</a> (SaaS · 80 videos delivered),
-          <a href="https://librairie-breslev.com" target="_blank" style="color:#00d4ff; text-decoration:none;">Librairie Breslev</a> (e-commerce · live),
-          Khavrouta (open-source voice shell)</li>
-      </ul>
-    </div>
-    <div class="person violet">
-      <div class="avatar" style="background:linear-gradient(135deg, #7c3aed, #00d4ff);">AB</div>
-      <h4>Ariel Belhadj</h4>
-      <div class="role">Co-inventor · Partner</div>
-      <p>Co-inventor named on the majority of the patent-candidates in the canon. Architectural partner on the IP since 2024.
-      Technical depth on claim drafting and methodology.</p>
-      <ul>
-        <li>Co-inventor across the anchor patent stack</li>
-        <li>Architectural partner since 2024</li>
-        <li>Technical writing + claim-drafting lead</li>
-      </ul>
-    </div>
-    <div class="person dashed">
-      <div class="avatar dashed-circle">+3</div>
-      <h4>Hiring with the seed</h4>
-      <div class="role">Year-1 key hires · seed-funded · sourced</div>
-      <p>The team gap is part of the use-of-funds, not a surprise. Three roles identified, scoped, and pre-sourced —
-      open after seed close. We're talking to candidates already.</p>
-      <ul>
-        <li><strong style="color:#f8fafc;">ML-Systems Lead</strong> · ex-NVIDIA / Mellanox / Annapurna profile</li>
-        <li><strong style="color:#f8fafc;">Inference Engineering Lead</strong> · CUDA + TRT-LLM depth</li>
-        <li><strong style="color:#f8fafc;">IP Counsel</strong> · USPTO + EU first-to-file experience</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- TRACTION -->
-<section id="traction">
-  <div class="eyebrow">Capital strategy · 05</div>
-  <h2>Non-dilutive runway scoped <em>before the equity ask.</em></h2>
-  <p class="lead">
-    Three programme applications stack to ~₪15M of potential non-dilutive capital before BIRD's 14 May filing window.
-    <strong>Honest framing: applications, not awards.</strong> Seed round runs in parallel — we want institutional technical
-    validation before equity dilution, not after.
-  </p>
-
-  <div class="traction">
-    <div class="stat-card">
-      <div class="stat">₪1.95M</div>
-      <div class="label">IIA Tnufa + Frontier Compute applications · Israel</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat violet">$1M</div>
-      <div class="label">BIRD Foundation US-IL track · filing window 14 May 2026</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat">€2.5M</div>
-      <div class="label">EIC Accelerator scoped · Q3 2026 filing planned</div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="eyebrow">Contact · 06</div>
-  <h2>Speak with the <em>founder.</em></h2>
-  <p class="lead">
-    For investors, strategic partners, and licensing conversations.
-    Detailed portfolio review is available to vetted parties under NDA — no patent-candidate detail is published before USPTO filing.
-  </p>
-
-  <div class="contact-box">
-    <div class="contact-grid">
-      <div class="item">
-        <div class="lbl">Founder</div>
-        <div class="val">David Amor</div>
+          <div class="console-foot">
+            <span>Direct Calendar + CRM Sync</span>
+            <span class="status-badge">100% Owned By You</span>
+          </div>
+        </div>
       </div>
-      <div class="item">
-        <div class="lbl">Email</div>
-        <div class="val"><a href="mailto:dreamnovaultimate@gmail.com">dreamnovaultimate@gmail.com</a></div>
+    </section>
+
+    <!-- Bespoke Industrial Hardware Anchor -->
+    <section>
+      <div class="container">
+        <div class="showcase-split">
+          <img class="showcase-img" src="./assets/hero_studio_console.jpg" alt="Minimalist dark anodized studio hardware for DreamNova AI engineering">
+          <div class="showcase-copy">
+            <div class="section-kicker">Precision Engineering · Not Generic Templates</div>
+            <h2>Built Like Software Infrastructure, Priced Like a Sprint</h2>
+            <p style="color:var(--muted);margin-bottom:20px;">
+              Other agencies stretch simple voice and CRM deployments into 6-week retainers charging $3,500–$15,000 upfront.
+              We ship tested production systems directly on your own accounts in 72 hours—so you pay pennies per minute at cost.
+            </p>
+            <a class="btn btn-secondary btn-sm" href="#deploy">Scope Your 72h Build →</a>
+          </div>
+        </div>
       </div>
-      <div class="item">
-        <div class="lbl">Phone</div>
-        <div class="val"><a href="tel:+972584921492">+972-58-492-1492</a></div>
+    </section>
+
+    <!-- ROI Calculator -->
+    <section id="roi">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Interactive Payback Math</div>
+          <h2>One Saved Customer Pays Back the Entire Build</h2>
+          <p class="section-desc">
+            Move the sliders below to see what missed calls and >5-minute follow-up actually cost your firm every 30 days.
+          </p>
+        </div>
+
+        <div class="calc-card">
+          <div>
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Average Revenue Per Client</span>
+                <strong id="val-deal">$1,500</strong>
+              </div>
+              <input id="range-deal" type="range" min="300" max="10000" step="100" value="1500" aria-label="Average revenue per client">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Missed Calls or Unanswered Leads / Week</span>
+                <strong id="val-leads">5 leads</strong>
+              </div>
+              <input id="range-leads" type="range" min="1" max="25" step="1" value="5" aria-label="Missed leads per week">
+            </div>
+
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-label">
+                <span>Conservative Close Rate on Answered Leads</span>
+                <strong id="val-close">20%</strong>
+              </div>
+              <input id="range-close" type="range" min="5" max="50" step="5" value="20" aria-label="Close rate percentage">
+            </div>
+          </div>
+
+          <div class="calc-output">
+            <div>
+              <span class="section-kicker">Estimated Monthly Revenue Leaked</span>
+              <div class="calc-number" id="out-lost">$6,000 / mo</div>
+              <p style="margin:6px 0 0;color:var(--muted);font-size:0.9rem;">
+                Payback on a <strong>$990 One-Shot Sprint</strong>:
+                <strong id="out-payback" style="color:var(--emerald);">~5 days</strong>
+              </p>
+            </div>
+            <div style="margin-top:24px;">
+              <a class="btn btn-primary" style="width:100%;" href="#deploy">Claim 1 of 4 Weekly Sprint Slots →</a>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="item">
-        <div class="lbl">Location</div>
-        <div class="val">Jerusalem · Israel</div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Productized Pricing · Zero Agency Bloat</div>
+          <h2>Fixed Scope, Fixed Fee—Shipped in 72 Hours</h2>
+          <p class="section-desc">
+            Start with one immediate bottleneck for $990 flat, or step up into a full multi-channel AI growth system.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card card-featured">
+            <div class="tier-tag">Flagship Entry · 72h Deploy</div>
+            <h3>AI Voice &amp; Lead Sprint</h3>
+            <div class="price">$990 <small>one-shot flat</small></div>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              One mission-critical AI workflow live in production this week.
+            </p>
+            <ul class="list-clean">
+              <li><span class="check">✓</span><span>24/7 AI Voice Receptionist OR Under-60s Lead Responder</span></li>
+              <li><span class="check">✓</span><span>Instant SMS / WhatsApp / Web inquiry qualification</span></li>
+              <li><span class="check">✓</span><span>Direct calendar booking + team notifications</span></li>
+              <li><span class="check">✓</span><span>100% ownership of workflows, code &amp; prompts</span></li>
+              <li><span class="check">✓</span><span>Written spec guarantee until live &amp; verified</span></li>
+            </ul>
+            <a class="btn btn-primary" style="margin-top:auto;" href="https://wa.me/972584921492?text=Hi%20DreamNova%2C%20I%27d%20like%20to%20book%20the%20%24990%20AI%20Voice%20%26%20Lead%20Sprint." target="_blank" rel="noopener">
+              Book $990 Sprint →
+            </a>
+          </article>
+
+          <article class="card">
+            <div class="tier-tag">48-Hour Traffic Engine</div>
+            <h3>Conversion Site + Ad Video</h3>
+            <div class="price">$1,390 <small>one-shot flat</small></div>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              Designed specifically to convert cold Meta or Google Ads traffic.
+            </p>
+            <ul class="list-clean">
+              <li><span class="check">✓</span><span>Custom direct-response landing page architecture</span></li>
+              <li><span class="check">✓</span><span>Interactive ROI calculator &amp; qualification form</span></li>
+              <li><span class="check">✓</span><span>1 vertical ad creative engineered for Reels/Feed ROAS</span></li>
+              <li><span class="check">✓</span><span>Sub-second static deployment + pixel tracking</span></li>
+            </ul>
+            <a class="btn btn-secondary" style="margin-top:auto;" href="https://wa.me/972584921492?text=Hi%20DreamNova%2C%20interested%20in%20the%20%241%2C390%20Conversion%20Site%20%2B%20Ad%20Video%20sprint." target="_blank" rel="noopener">
+              Book 48h Kit
+            </a>
+          </article>
+
+          <article class="card">
+            <div class="tier-tag">High-Tech Full Stack</div>
+            <h3>Full Growth Infrastructure</h3>
+            <div class="price">From $2,690 <small>custom stack</small></div>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              One studio replacing five separate marketing &amp; dev agencies.
+            </p>
+            <ul class="list-clean">
+              <li><span class="check">✓</span><span>Multi-line AI Voice + Deep CRM Automation</span></li>
+              <li><span class="check">✓</span><span>Flagship Websites + Google SEO Acceleration</span></li>
+              <li><span class="check">✓</span><span>Social Growth Engine &amp; High-Impact AI Video</span></li>
+              <li><span class="check">✓</span><span>Interactive 3D Spatial Web Worlds</span></li>
+            </ul>
+            <a class="btn btn-secondary" style="margin-top:auto;" href="./systems/">
+              Explore Full Systems →
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Written Guarantee -->
+    <section>
+      <div class="container">
+        <div class="guarantee-banner">
+          <div>
+            <div class="section-kicker" style="color:var(--emerald);">Written Engineering Guarantee</div>
+            <h2 style="font-size:clamp(1.45rem,2.4vw,2rem);margin-bottom:8px;">
+              Tested Live on Real Calls &amp; Leads—Or We Keep Iterating Free.
+            </h2>
+            <p style="margin:0;color:var(--muted);max-width:64ch;">
+              We lock exact acceptance checks upfront (pickup latency, CRM field sync, calendar routing). If anything misses spec at handoff, we fix it at zero additional fee until it passes live tests.
+            </p>
+          </div>
+          <a class="btn btn-primary" href="#deploy">Lock 1 of 4 Weekly Slots</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pre-Qualification Form -->
+    <section id="deploy">
+      <div class="container">
+        <div class="intake-box">
+          <div>
+            <div class="section-kicker">Fast Track · US Companies</div>
+            <h2>Deploy Your $990 Sprint This Week</h2>
+            <p style="color:var(--muted);margin-bottom:20px;">
+              Complete these three fields to open an instant engineering brief directly with David &amp; our team.
+            </p>
+            <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#09090B;">
+              <img src="./assets/david-portrait-176.webp" alt="David Amor — Principal Architect" width="54" height="54" style="border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);">
+              <div>
+                <strong style="display:block;">David Amor — Principal Architect</strong>
+                <span style="color:var(--muted);font-size:0.84rem;">Direct email: <a href="mailto:david@dreamnova.tech" style="color:#FAFAFA;text-decoration:underline;">david@dreamnova.tech</a></span>
+              </div>
+            </div>
+          </div>
+
+          <form id="sprint-form">
+            <div class="field">
+              <label for="f-biz">Business Type / Industry</label>
+              <input id="f-biz" type="text" placeholder="e.g., Law Firm, HVAC, Dental Clinic, CPA, E-Commerce" required>
+            </div>
+            <div class="field">
+              <label for="f-leak">Biggest Revenue Leak</label>
+              <select id="f-leak">
+                <option value="$990 One-Shot AI Voice Receptionist">Missed inbound calls / voicemail ($990 One-Shot)</option>
+                <option value="$990 Instant Lead &amp; WhatsApp/CRM Responder">Slow lead follow-up &gt; 5 mins ($990 One-Shot)</option>
+                <option value="$1,390 Conversion Landing Page + Ad Video">Need high-converting landing page + video ($1,390)</option>
+                <option value="Full High-Tech Systems (Voice + Web/SEO + CRM + 3D)">Full multi-system AI stack (/systems)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-goal">Target Launch Window</label>
+              <select id="f-goal">
+                <option value="This week (72h rush deploy)">This week (72-hour deploy)</option>
+                <option value="Within 14 days">Within 14 days</option>
+                <option value="Custom Q1/Q2 roadmap">Planning full growth roadmap</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Open WhatsApp Brief →</button>
+              <button type="button" id="btn-mailto" class="btn btn-secondary">Email Brief</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container" style="max-width:860px;">
+        <div class="section-head">
+          <div class="section-kicker">Direct Answers</div>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <details open>
+          <summary>What is delivered inside the $990 one-shot sprint?</summary>
+          <p>Scoping, prompt engineering, calendar/CRM webhook integration, end-to-end live test verification, and full account handoff in 72 hours. You pay zero markup on underlying API minutes.</p>
+        </details>
+        <details>
+          <summary>Do I get locked into a monthly agency retainer?</summary>
+          <p>No. You own 100% of the code, phone routing, and workflows outright. Ongoing retainers are strictly optional for clients wanting full multi-system expansion.</p>
+        </details>
+        <details>
+          <summary>Can DreamNova also manage Website, Google SEO, AI CRM, Video &amp; 3D Worlds?</summary>
+          <p>Yes—explore our <a href="./systems/" style="color:#FAFAFA;text-decoration:underline;">DreamNova High-Tech Systems architecture</a> for unified multi-channel execution.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="./assets/logo.svg" alt="" width="24" height="24">
+        <span><strong>DreamNova</strong> · AI Engineering Studio</span>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <a href="./systems/">High-Tech Systems</a>
+        <a href="mailto:david@dreamnova.tech">david@dreamnova.tech</a>
+        <a href="https://wa.me/972584921492?text=Hi%20DreamNova%2C%20question%20regarding%20the%20%24990%20AI%20sprint." target="_blank" rel="noopener">WhatsApp Concierge</a>
       </div>
     </div>
-  </div>
+  </footer>
 
-  <div class="ip-note">
-    <span class="label">IP Notice</span>
-    <p>The DreamNova patent canon is composed of 23 patent-candidates, all pre-filing: no patent application has been filed to date. No claim language, fabrication parameters, or method-specific details are
-    published on this site. Detailed portfolio review is available to vetted investors and partners
-    under NDA. Year-1 measured benchmarks will be published post-filing on a Tier-1 inference partner's stack.</p>
-  </div>
-</section>
+  <script>
+    (function () {
+      const flows = {
+        law: {
+          label: 'LAW FIRM INTAKE · PICKUP 0.4s',
+          rows: [
+            { role: 'CALLER', cls: '', text: '“Hi, my business partner just breached our equity agreement. Do you handle commercial litigation in Austin?”' },
+            { role: 'DREAMNOVA AI VOICE', cls: 'ai', text: '“Yes, our litigation partners handle commercial disputes across Texas. May I confirm your name and whether you’re seeking a 20-minute strategy consult this week?”' },
+            { role: 'SYSTEM EVENT · +41s', cls: 'event', text: '✓ Qualified High-Intent Case · Booked Thu 2:00 PM CST · Synced to CRM & Partner WhatsApp' }
+          ]
+        },
+        hvac: {
+          label: 'AFTER-HOURS DISPATCH · PICKUP 0.3s',
+          rows: [
+            { role: 'CALLER', cls: '', text: '“Our main AC compressor went down in a 4,000 sq ft dental office—can someone come out tomorrow morning?”' },
+            { role: 'DREAMNOVA AI VOICE', cls: 'ai', text: '“Commercial units get priority dispatch. I have our senior technician open at 8:30 AM tomorrow—shall I lock that slot and text your confirmation?”' },
+            { role: 'SYSTEM EVENT · +38s', cls: 'event', text: '✓ Commercial Dispatch Locked · Invoice Pre-Check Ready · SMS Confirmation Sent' }
+          ]
+        },
+        clinic: {
+          label: 'NEW PATIENT BOOKING · PICKUP 0.4s',
+          rows: [
+            { role: 'CALLER', cls: '', text: '“Hi, I’d like pricing on implants and to know if you accept PPO insurance before booking.”' },
+            { role: 'DREAMNOVA AI VOICE', cls: 'ai', text: '“We verify most major PPO plans before your visit and offer an exam + 3D scan consult. Would Tuesday at 10:15 AM or 3:30 PM work better?”' },
+            { role: 'SYSTEM EVENT · +44s', cls: 'event', text: '✓ New Patient Consult Booked · Insurance Verification Form Texted in <45s' }
+          ]
+        }
+      };
 
-</main>
+      const feed = document.getElementById('transcript-feed');
+      const callLabel = document.getElementById('call-label');
+      const callTimer = document.getElementById('call-timer');
+      let currentKey = 'law';
+      let seqTimer = null;
 
-<footer>
-  <div>© 2026 DreamNova · Jerusalem · Israel</div>
-  <div>Confidential portfolio · NDA-only · pre-filing</div>
-</footer>
+      function renderFlow(key, animate) {
+        currentKey = key;
+        const f = flows[key];
+        callLabel.textContent = f.label;
+        feed.innerHTML = '';
+        if (seqTimer) clearInterval(seqTimer);
+        if (!animate) {
+          f.rows.forEach(r => appendRow(r));
+          callTimer.textContent = '00:44 · SYNCED';
+          return;
+        }
+        let idx = 0;
+        let sec = 4;
+        callTimer.textContent = '00:04 · LIVE';
+        appendRow(f.rows[0]);
+        idx = 1;
+        seqTimer = setInterval(() => {
+          sec += 14;
+          if (idx < f.rows.length) {
+            appendRow(f.rows[idx]);
+            callTimer.textContent = '00:' + String(sec).padStart(2, '0') + (idx === f.rows.length - 1 ? ' · SYNCED' : ' · LIVE');
+            idx++;
+          } else {
+            clearInterval(seqTimer);
+          }
+        }, 1200);
+      }
 
+      function appendRow(r) {
+        const div = document.createElement('div');
+        div.className = 'msg-row ' + r.cls;
+        div.innerHTML = `<span class="msg-tag">${r.role}</span>${r.text}`;
+        feed.appendChild(div);
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderFlow(btn.dataset.flow, true);
+        });
+      });
+      document.getElementById('replay-call').addEventListener('click', () => renderFlow(currentKey, true));
+      renderFlow('law', false);
+
+      // Monochrome Precision Audio Waveform Canvas
+      const canvas = document.getElementById('voice-wave');
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let t = 0;
+      function drawWave() {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const bars = 52;
+        const gap = w / bars;
+        for (let i = 0; i < bars; i++) {
+          const env = Math.sin((i / (bars - 1)) * Math.PI);
+          const mag = (0.28 + 0.72 * Math.abs(Math.sin(t * 2.2 + i * 0.42) * Math.cos(t * 0.9 - i * 0.17))) * env;
+          const bh = Math.max(4, mag * (h - 10));
+          const x = i * gap + gap * 0.25;
+          const y = (h - bh) / 2;
+          ctx.fillStyle = i % 7 === 0 ? 'rgba(34, 197, 94, 0.85)' : 'rgba(250, 250, 250, 0.78)';
+          ctx.fillRect(x, y, Math.max(2.5, gap * 0.46), bh);
+        }
+        if (!reduceMotion) {
+          t += 0.035;
+          requestAnimationFrame(drawWave);
+        }
+      }
+      drawWave();
+
+      // ROI Calculator
+      const rDeal = document.getElementById('range-deal');
+      const rLeads = document.getElementById('range-leads');
+      const rClose = document.getElementById('range-close');
+      const vDeal = document.getElementById('val-deal');
+      const vLeads = document.getElementById('val-leads');
+      const vClose = document.getElementById('val-close');
+      const oLost = document.getElementById('out-lost');
+      const oPayback = document.getElementById('out-payback');
+
+      function updateCalc() {
+        const deal = Number(rDeal.value);
+        const leads = Number(rLeads.value);
+        const close = Number(rClose.value) / 100;
+        const monthlyLost = Math.round(deal * leads * 4 * close);
+        const paybackDays = Math.max(1, Math.round((990 / Math.max(1, monthlyLost)) * 30));
+        vDeal.textContent = '$' + deal.toLocaleString('en-US');
+        vLeads.textContent = leads + (leads === 1 ? ' lead' : ' leads');
+        vClose.textContent = Math.round(close * 100) + '%';
+        oLost.textContent = '$' + monthlyLost.toLocaleString('en-US') + ' / mo';
+        oPayback.textContent = paybackDays <= 2 ? '< 48 hours' : '~' + paybackDays + ' days';
+      }
+      [rDeal, rLeads, rClose].forEach(el => el.addEventListener('input', updateCalc));
+      updateCalc();
+
+      // Brief Builder
+      function buildMessage() {
+        const biz = document.getElementById('f-biz').value.trim() || 'US Business';
+        const leak = document.getElementById('f-leak').value;
+        const goal = document.getElementById('f-goal').value;
+        return `Hi DreamNova, I want to launch.\n• Business: ${biz}\n• Priority: ${leak}\n• Timeline: ${goal}`;
+      }
+      document.getElementById('sprint-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        window.open('https://wa.me/972584921492?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
+      });
+      document.getElementById('btn-mailto').addEventListener('click', function () {
+        const subj = encodeURIComponent('DreamNova US AI Sprint Inquiry ($990 / Systems)');
+        window.location.href = `mailto:david@dreamnova.tech?subject=${subj}&body=${encodeURIComponent(buildMessage())}`;
+      });
+    })();
+  </script>
 </body>
 </html>

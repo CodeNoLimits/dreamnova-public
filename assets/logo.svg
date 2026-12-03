@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" role="img" aria-label="DreamNova Mark">
+  <rect x="1.25" y="1.25" width="33.5" height="33.5" rx="9" fill="#111115" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+  <path d="M11 25.5V10.5H14.1L21.9 21.1V10.5H25V25.5H21.9L14.1 14.9V25.5H11Z" fill="#FAFAFA"/>
+  <circle cx="24.5" cy="11" r="1.6" fill="#22C55E"/>
+</svg>
