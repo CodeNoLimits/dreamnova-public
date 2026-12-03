@@ -1206,6 +1206,70 @@ footer {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
 }
 
+.founder-monogram-lg {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.065), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    #09090D;
+  background-size: auto, 24px 24px, 24px 24px, auto;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.founder-monogram-lg .monogram-letters {
+  font-size: 3.5rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #FAFAFA;
+}
+
+.founder-monogram-lg .monogram-role {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.founder-monogram-lg .monogram-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+}
+
+.founder-monogram-sm {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.08), #0B0B10 76%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  color: #FAFAFA;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+
 .founder-meta-list {
   display: grid;
   gap: 10px;
@@ -1583,7 +1647,7 @@ html.dn-anim .reveal.is-visible {
   .calc-card, .intake-box, .card, .pillar-card, .showcase-copy, .video-reel-card, .founder-card { padding: 22px; }
   .pillar-card:has(.pillar-visual) { padding: 0; }
   .founder-split { grid-template-columns: 1fr; }
-  .founder-portrait-lg { max-width: 220px; }
+  .founder-portrait-lg, .founder-monogram-lg { max-width: 220px; }
   .hero-actions .btn,
   .card .btn,
   .guarantee-banner .btn,
