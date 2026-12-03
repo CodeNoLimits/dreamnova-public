@@ -124,4 +124,21 @@
     });
     vidSys.addEventListener('ended', () => { playSys.textContent = '↻ Replay Briefing'; });
   }
+
+  const vidCrm = document.getElementById('crm-video');
+  const playCrm = document.getElementById('btn-play-crm');
+  if (vidCrm && playCrm) {
+    playCrm.addEventListener('click', () => {
+      if (vidSys && !vidSys.paused) vidSys.pause();
+      vidCrm.muted = false;
+      if (vidCrm.paused) {
+        vidCrm.play().catch(() => {});
+        playCrm.textContent = '⏸ Pause Pipeline Trace';
+      } else {
+        vidCrm.pause();
+        playCrm.textContent = '▶ Play CRM Pipeline Trace (Sound On)';
+      }
+    });
+    vidCrm.addEventListener('ended', () => { playCrm.textContent = '↻ Replay Pipeline Trace'; });
+  }
 })();

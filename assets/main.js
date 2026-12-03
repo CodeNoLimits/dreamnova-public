@@ -238,4 +238,22 @@
     });
     vid.addEventListener('ended', () => { playBtn.textContent = '↻ Replay Briefing'; });
   }
+
+  const rescueVid = document.getElementById('rescue-video');
+  const rescueBtn = document.getElementById('btn-play-rescue');
+  if (rescueVid && rescueBtn) {
+    rescueBtn.addEventListener('click', () => {
+      stopCallAudio();
+      if (vid && !vid.paused) vid.pause();
+      rescueVid.muted = false;
+      if (rescueVid.paused) {
+        rescueVid.play().catch(() => {});
+        rescueBtn.textContent = '⏸ Pause Rescue Trace';
+      } else {
+        rescueVid.pause();
+        rescueBtn.textContent = '▶ Play Live Rescue Trace (Sound On)';
+      }
+    });
+    rescueVid.addEventListener('ended', () => { rescueBtn.textContent = '↻ Replay Rescue Trace'; });
+  }
 })();
