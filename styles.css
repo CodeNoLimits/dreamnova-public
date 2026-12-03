@@ -47,6 +47,15 @@ body {
 
 img, video, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 3px;
+}
 
 .container {
   width: 100%;
@@ -854,7 +863,10 @@ input[type="range"] {
 
 .list-clean,
 .card ul,
-.card ol {
+.card ol,
+.showcase-copy ul,
+.showcase-copy ol,
+.pillar-card ul {
   list-style: none;
   padding: 0;
   margin: 16px 0 24px;
@@ -866,7 +878,10 @@ input[type="range"] {
 
 .list-clean li,
 .card ul li,
-.card ol li {
+.card ol li,
+.showcase-copy ul li,
+.showcase-copy ol li,
+.pillar-card ul li {
   display: flex;
   align-items: flex-start;
   gap: 10px;
