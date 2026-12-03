@@ -1,4 +1,4 @@
-Contact: mailto:david@dreamnova.tech
+Contact: mailto:davidamortech@gmail.com
 Expires: 2027-12-03T00:00:00Z
 Preferred-Languages: en, fr, he
 Canonical: https://dreamnova.tech/.well-known/security.txt

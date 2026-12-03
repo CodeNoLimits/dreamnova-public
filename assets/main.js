@@ -221,7 +221,7 @@
   });
   document.getElementById('btn-mailto').addEventListener('click', function () {
     const subj = encodeURIComponent('DreamNova US AI Sprint Inquiry ($990 / Systems)');
-    window.location.href = `mailto:david@dreamnova.tech?subject=${subj}&body=${encodeURIComponent(buildMessage())}`;
+    window.location.href = `mailto:davidamortech@gmail.com?subject=${subj}&body=${encodeURIComponent(buildMessage())}`;
   });
 
   if (vid && playBtn) {

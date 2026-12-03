@@ -67,6 +67,6 @@
 
   document.getElementById('btn-re-mail').addEventListener('click', function () {
     const subj = encodeURIComponent('DreamNova Real Estate Growth Engine Brief');
-    window.location.href = `mailto:david@dreamnova.tech?subject=${subj}&body=${encodeURIComponent(buildReMsg())}`;
+    window.location.href = `mailto:davidamortech@gmail.com?subject=${subj}&body=${encodeURIComponent(buildReMsg())}`;
   });
 })();

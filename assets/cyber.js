@@ -122,6 +122,6 @@
       return;
     }
     const subj = encodeURIComponent('Authorized White-Hat Audit Scope Request (NDA + RoE)');
-    window.location.href = `mailto:david@dreamnova.tech?subject=${subj}&body=${encodeURIComponent(buildCyberMsg())}`;
+    window.location.href = `mailto:davidamortech@gmail.com?subject=${subj}&body=${encodeURIComponent(buildCyberMsg())}`;
   });
 })();

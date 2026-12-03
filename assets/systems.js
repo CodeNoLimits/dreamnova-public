@@ -106,7 +106,7 @@
   });
   document.getElementById('btn-sys-mail').addEventListener('click', function () {
     const subj = encodeURIComponent('DreamNova High-Tech Systems Application');
-    window.location.href = `mailto:david@dreamnova.tech?subject=${subj}&body=${encodeURIComponent(sysMsg())}`;
+    window.location.href = `mailto:davidamortech@gmail.com?subject=${subj}&body=${encodeURIComponent(sysMsg())}`;
   });
 
   const vidSys = document.getElementById('briefing-video-sys');
