@@ -1,0 +1,97 @@
+{
+  "presets": {
+    "promenade": {
+      "label": "1. Promenade Sunset",
+      "pos": [
+        23.0,
+        10.5,
+        44.0
+      ],
+      "target": [
+        0.0,
+        16.0,
+        -0.0
+      ],
+      "walkable": false
+    },
+    "orbit": {
+      "label": "2. Orbite 360\u00b0",
+      "pos": [
+        36.0,
+        26.0,
+        34.0
+      ],
+      "target": [
+        0.0,
+        16.5,
+        -0.0
+      ],
+      "walkable": false
+    },
+    "lobby": {
+      "label": "3. Int\u00e9rieur Lobby",
+      "pos": [
+        0.0,
+        1.75,
+        10.5
+      ],
+      "target": [
+        0.0,
+        2.2,
+        -3.0
+      ],
+      "walkable": true,
+      "floor_y": 0.05
+    },
+    "penthouse": {
+      "label": "4. Int\u00e9rieur Penthouse",
+      "pos": [
+        2.6,
+        30.72,
+        -2.8
+      ],
+      "target": [
+        -1.0,
+        30.4,
+        12.0
+      ],
+      "walkable": true,
+      "floor_y": 29.06
+    },
+    "terrace": {
+      "label": "5. Terrasse Vue Mer",
+      "pos": [
+        0.0,
+        30.75,
+        8.5
+      ],
+      "target": [
+        0.0,
+        22.0,
+        38.0
+      ],
+      "walkable": true,
+      "floor_y": 29.08
+    }
+  },
+  "walkZones": [
+    {
+      "name": "Lobby & Promenade",
+      "y": 0.05,
+      "eye": 1.72,
+      "minX": -28,
+      "maxX": 28,
+      "minZ": -8.2,
+      "maxZ": 22.0
+    },
+    {
+      "name": "Penthouse & Terrasse",
+      "y": 29.06,
+      "eye": 1.72,
+      "minX": -8.8,
+      "maxX": 8.8,
+      "minZ": -7.0,
+      "maxZ": 12.8
+    }
+  ]
+}

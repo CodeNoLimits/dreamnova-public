@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Tel Aviv Coastal Residence — Voie 1 : 3D Solide 360° PBR (Temps réel)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5c478'/%3E%3Cstop offset='1' stop-color='%23b56a28'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23120e0b'/%3E%3Cpath d='M18 48V18h14v30M32 26h14v22' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #0f0c0a; color: #f6efe4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    #top-bar {
+      position: fixed; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; flex-wrap: wrap; pointer-events: none; z-index: 10;
+    }
+    .glass-pill {
+      pointer-events: auto;
+      background: rgba(14, 12, 10, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(240, 196, 130, 0.34);
+      border-radius: 12px;
+      padding: 8px 13px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .brand-title { font-size: 13px; font-weight: 700; color: #f5c882; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: #d8c8b4; opacity: 0.9; }
+    .preset-btn {
+      pointer-events: auto; cursor: pointer;
+      border: 1px solid rgba(240, 196, 130, 0.36);
+      background: rgba(34, 28, 22, 0.84);
+      color: #f4ece0; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; transition: all 0.16s ease;
+    }
+    .preset-btn:hover { background: rgba(70, 52, 34, 0.92); border-color: #f5c882; }
+    .preset-btn.active {
+      background: linear-gradient(135deg, #f0bf74, #c57f30);
+      color: #170e05; border-color: transparent;
+    }
+    #bottom-bar {
+      position: fixed; bottom: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 10px; flex-wrap: wrap; pointer-events: none; z-index: 10;
+    }
+    .hint-box {
+      pointer-events: auto;
+      background: rgba(14, 12, 10, 0.76);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(240, 196, 130, 0.28);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #dfd1be;
+      line-height: 1.4;
+    }
+    .walk-controls {
+      pointer-events: auto;
+      display: flex; gap: 6px; align-items: center;
+      background: rgba(14, 12, 10, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(240, 196, 130, 0.34);
+      border-radius: 10px; padding: 6px 10px;
+    }
+    .walk-btn {
+      cursor: pointer; border: 1px solid rgba(240, 196, 130, 0.4);
+      background: rgba(42, 32, 22, 0.9); color: #f6efe4;
+      border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    }
+    .walk-btn:active { background: #d89640; color: #160d04; }
+    #loader-overlay {
+      position: fixed; inset: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #241911, #0c0907);
+      transition: opacity 0.45s ease;
+    }
+    #loader-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loader-card {
+      text-align: center; max-width: 440px; padding: 26px 28px;
+      border-radius: 16px; background: rgba(18, 14, 10, 0.9);
+      border: 1px solid rgba(245, 200, 130, 0.4);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .loader-card h2 { margin: 0 0 8px; font-size: 19px; color: #f5c882; }
+    .loader-card p { margin: 0 0 14px; font-size: 13px; color: #d8c8b4; line-height: 1.5; }
+    .progress-track {
+      width: 100%; height: 7px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1); overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%; width: 5%; border-radius: 99px;
+      background: linear-gradient(90deg, #e7a955, #ffdca2);
+      transition: width 0.2s ease;
+    }
+    #progress-text { margin-top: 8px; font-size: 12px; color: #cbb99f; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.js",
+        "three/addons/": "./addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div id="top-bar">
+    <div class="glass-pill">
+      <div>
+        <div class="brand-title">Tel Aviv Coastal Residence · Voie 1 : 3D Solide 360° PBR</div>
+        <div class="brand-sub" id="status-sub">Chargement de la scène architecturale…</div>
+      </div>
+    </div>
+    <div class="glass-pill" id="presets-bar">
+      <button class="preset-btn active" data-preset="promenade">1. Promenade Sunset</button>
+      <button class="preset-btn" data-preset="orbit">2. Orbite 360°</button>
+      <button class="preset-btn" data-preset="lobby">3. Intérieur Lobby</button>
+      <button class="preset-btn" data-preset="penthouse">4. Intérieur Penthouse</button>
+      <button class="preset-btn" data-preset="terrace">5. Terrasse Vue Mer</button>
+    </div>
+  </div>
+
+  <div id="bottom-bar">
+    <div class="hint-box">
+      <strong>Orbite 360°</strong> : cliquer-glisser pour tourner tout autour · molette pour zoomer<br />
+      <strong>Visite intérieure</strong> : <code>WASD</code> / <code>ZQSD</code> ou flèches pour marcher dans le Lobby et le Penthouse
+    </div>
+    <div class="walk-controls">
+      <span style="font-size:12px;color:#d8c8b4;">Marche :</span>
+      <button class="walk-btn" id="btn-w">▲ Avancer</button>
+      <button class="walk-btn" id="btn-s">▼ Reculer</button>
+      <button class="walk-btn" id="btn-a">◀</button>
+      <button class="walk-btn" id="btn-d">▶</button>
+    </div>
+  </div>
+
+  <div id="loader-overlay">
+    <div class="loader-card">
+      <h2>Tel Aviv Coastal Residence · 3D Solide PBR</h2>
+      <p>Chargement de l'architecture 360°, des matériaux pierre/marbre/parquet et de la mer Méditerranée…</p>
+      <div class="progress-track"><div id="progress-fill"></div></div>
+      <div id="progress-text">Initialisation WebGL2…</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const wrap = document.getElementById('canvas-wrap');
+    const loaderOverlay = document.getElementById('loader-overlay');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    const statusSub = document.getElementById('status-sub');
+    const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1f1916);
+    scene.fog = new THREE.FogExp2(0xd8a882, 0.00045);
+
+    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.12, 1200);
+    camera.position.set(18.0, 5.2, 34.0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.84;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    wrap.appendChild(renderer.domElement);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.14, 0.35, 1.85);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 135.0;
+    controls.maxPolarAngle = Math.PI * 0.494;
+    controls.target.set(0.0, 14.5, 0.0);
+    controls.update();
+
+    // Calibrated Golden-Hour Sunset PBR Lighting (no whiteout / crisp contrast)
+    const hemi = new THREE.HemisphereLight(0xffdfb8, 0x46362b, 0.38);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffcb8d, 1.85);
+    sun.position.set(-48, 28, 72);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0005;
+    sun.shadow.camera.near = 4;
+    sun.shadow.camera.far = 220;
+    const sd = 54;
+    sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+    sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+    scene.add(sun);
+
+    const cityFill = new THREE.DirectionalLight(0x8faad6, 0.42);
+    cityFill.position.set(40, 34, -55);
+    scene.add(cityFill);
+
+    // Subtle interior warm fill lights for Lobby & Penthouse (no overexposure)
+    [
+      [0, 5.5, 0, 8.5, 18],
+      [-5.0, 5.5, 1.5, 5.0, 14],
+      [5.0, 5.5, 1.5, 5.0, 14],
+      [0, 33.0, 0, 10.0, 20],
+      [-5.2, 33.0, 1.0, 5.5, 15],
+      [5.2, 33.0, 1.0, 5.5, 15],
+    ].forEach(([x, y, z, intensity, dist]) => {
+      const pl = new THREE.PointLight(0xffb968, intensity, dist, 1.5);
+      pl.position.set(x, y, z);
+      scene.add(pl);
+    });
+
+    // Animated GLSL Mediterranean Sunset Ocean
+    const seaUniforms = {
+      uTime: { value: 0 },
+      uSunDir: { value: new THREE.Vector3(-48, 22, 72).normalize() },
+      uCamPos: { value: camera.position.clone() },
+    };
+    const seaMat = new THREE.ShaderMaterial({
+      uniforms: seaUniforms,
+      vertexShader: `
+        uniform float uTime;
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          float w1 = sin(wp.x * 0.14 + uTime * 1.1) * cos(wp.z * 0.18 + uTime * 0.9) * 0.12;
+          float w2 = sin((wp.x * 0.32 - wp.z * 0.25) + uTime * 1.7) * 0.05;
+          wp.y += w1 + w2;
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uSunDir;
+        uniform vec3 uCamPos;
+        varying vec3 vWorldPos;
+        void main() {
+          vec2 p = vWorldPos.xz;
+          float dx = cos(p.x * 0.26 + uTime * 1.3) * 0.045 + cos((p.x + p.y) * 0.65 - uTime * 1.9) * 0.028;
+          float dz = sin(p.y * 0.30 + uTime * 1.1) * 0.045 + sin((p.x - p.y) * 0.58 + uTime * 1.6) * 0.025;
+          vec3 N = normalize(vec3(dx, 1.0, dz));
+          vec3 V = normalize(uCamPos - vWorldPos);
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+          vec3 deepSea = vec3(0.02, 0.14, 0.20);
+          vec3 skyRefl = mix(vec3(0.42, 0.54, 0.68), vec3(0.95, 0.62, 0.34), clamp(fresnel * 1.25, 0.0, 1.0));
+          vec3 H = normalize(uSunDir + V);
+          float spec = pow(max(dot(N, H), 0.0), 180.0) * 2.2;
+          float specBroad = pow(max(dot(N, H), 0.0), 22.0) * 0.38;
+          float shoreDist = clamp((vWorldPos.z - 42.0) / 16.0, 0.0, 1.0);
+          vec3 foam = mix(vec3(0.75, 0.82, 0.84), deepSea, shoreDist);
+          vec3 col = mix(mix(foam, deepSea, 0.72), skyRefl, 0.22 + fresnel * 0.65);
+          col += vec3(1.0, 0.76, 0.45) * (spec + specBroad);
+          float fogFactor = 1.0 - exp(-pow(length(uCamPos - vWorldPos) * 0.0010, 2.0));
+          col = mix(col, vec3(0.84, 0.64, 0.50), clamp(fogFactor, 0.0, 0.55));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const seaGeo = new THREE.PlaneGeometry(900, 820, 120, 120);
+    seaGeo.rotateX(-Math.PI / 2);
+    const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+    seaMesh.position.set(0, -1.12, 446); // Z from +36 to +856 (Sea side +Z)
+    scene.add(seaMesh);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+
+    let sceneMeta = {
+      presets: {
+        promenade: { label: '1. Promenade Sunset', pos: [18.0, 5.2, 34.0], target: [0.0, 14.5, 0.0] },
+        orbit: { label: '2. Orbite 360°', pos: [32.0, 24.0, 30.0], target: [0.0, 16.0, 0.0] },
+        lobby: { label: '3. Intérieur Lobby', pos: [0.0, 1.75, 10.5], target: [0.0, 2.2, -3.0] },
+        penthouse: { label: '4. Intérieur Penthouse', pos: [2.6, 30.72, -2.8], target: [-1.0, 30.4, 12.0] },
+        terrace: { label: '5. Terrasse Vue Mer', pos: [0.0, 30.75, 8.5], target: [0.0, 22.0, 38.0] },
+      },
+    };
+
+    let activePreset = 'promenade';
+    let loadedBuilding = null;
+    let loadedFurn = null;
+
+    function setPreset(key) {
+      const p = sceneMeta.presets[key];
+      if (!p) return;
+      activePreset = key;
+      camera.position.set(...p.pos);
+      controls.target.set(...p.target);
+      controls.update();
+      presetButtons.forEach((b) => b.classList.toggle('active', b.dataset.preset === key));
+      statusSub.textContent = `${p.label} · 360° libre + marche intérieure`;
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+
+    // Keyboard & button walk inside Lobby / Penthouse / Promenade
+    const keysDown = new Set();
+    window.addEventListener('keydown', (e) => keysDown.add(e.code));
+    window.addEventListener('keyup', (e) => keysDown.delete(e.code));
+
+    function walkStep(forwardAmt, rightAmt) {
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      fwd.y = 0;
+      if (fwd.lengthSq() > 1e-6) fwd.normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+      const delta = new THREE.Vector3()
+        .addScaledVector(fwd, forwardAmt)
+        .addScaledVector(right, rightAmt);
+      camera.position.add(delta);
+      controls.target.add(delta);
+      controls.update();
+    }
+
+    const holdWalk = (id, fwd, right) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', () => walkStep(fwd * 1.4, right * 1.4));
+    };
+    holdWalk('btn-w', 1, 0);
+    holdWalk('btn-s', -1, 0);
+    holdWalk('btn-a', 0, -1);
+    holdWalk('btn-d', 0, 1);
+
+    // Load HDR environment, background sky, metadata & both GLBs
+    async function initScene() {
+      try {
+        progressText.textContent = 'Chargement du ciel coucher de soleil 360°…';
+        progressFill.style.width = '18%';
+
+        const hdrLoader = new HDRLoader();
+        hdrLoader.load('./assets/sunset_sky_2k.hdr', (hdrTex) => {
+          const envRT = pmrem.fromEquirectangular(hdrTex);
+          scene.environment = envRT.texture;
+          scene.environmentIntensity = 0.62;
+          hdrTex.dispose();
+        });
+
+        const texLoader = new THREE.TextureLoader();
+        await new Promise((resolve) => {
+          texLoader.load('./assets/sunset_sky_4k.jpg', (skyTex) => {
+            skyTex.mapping = THREE.EquirectangularReflectionMapping;
+            skyTex.colorSpace = THREE.SRGBColorSpace;
+            scene.background = skyTex;
+            resolve();
+          }, undefined, () => resolve());
+        });
+
+        try {
+          const metaResp = await fetch('./assets/scene_meta.json');
+          if (metaResp.ok) sceneMeta = await metaResp.json();
+        } catch {}
+
+        const gltfLoader = new GLTFLoader();
+        const dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath('./addons/libs/draco/gltf/');
+        gltfLoader.setDRACOLoader(dracoLoader);
+        const tuneGlbMaterials = (root) => {
+          root.traverse((obj) => {
+            if (!obj.isMesh) return;
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            for (const m of mats) {
+              if (!m) continue;
+              if (m.name && (m.name.includes('Glass') || m.name.includes('Water'))) {
+                m.transparent = true;
+                m.depthWrite = false;
+                m.envMapIntensity = 1.15;
+              } else if (m.name && m.name.includes('WarmLED')) {
+                m.emissiveIntensity = 1.35;
+                m.envMapIntensity = 0.5;
+              } else if (m.name && (m.name.includes('ApartmentCeilingGlow') || m.name.includes('CityWindowGlass'))) {
+                m.emissiveIntensity = 0.28;
+                m.envMapIntensity = 0.65;
+              } else {
+                m.envMapIntensity = 0.65;
+              }
+            }
+          });
+        };
+
+        progressText.textContent = 'Chargement architecture & pierre 360°…';
+        progressFill.style.width = '45%';
+        const buildingGltf = await gltfLoader.loadAsync('./assets/tel_aviv_building_web.glb');
+        loadedBuilding = buildingGltf.scene;
+        tuneGlbMaterials(loadedBuilding);
+        scene.add(loadedBuilding);
+
+        progressText.textContent = 'Chargement mobilier scanné & palmiers 3D…';
+        progressFill.style.width = '78%';
+        const furnGltf = await gltfLoader.loadAsync('./assets/tel_aviv_furniture_palms_web.glb');
+        loadedFurn = furnGltf.scene;
+        tuneGlbMaterials(loadedFurn);
+        scene.add(loadedFurn);
+
+        setPreset('promenade');
+        progressFill.style.width = '100%';
+        progressText.textContent = 'Scène 3D PBR prête !';
+        setTimeout(() => loaderOverlay.classList.add('hidden'), 250);
+      } catch (err) {
+        console.error('Init error:', err);
+        progressText.textContent = 'Erreur de chargement : ' + err.message;
+      }
+    }
+
+    initScene();
+
+    let lastTime = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      seaUniforms.uTime.value += dt;
+      seaUniforms.uCamPos.value.copy(camera.position);
+
+      const moveSpeed = 7.5 * dt;
+      let fwd = 0, right = 0;
+      if (keysDown.has('KeyW') || keysDown.has('KeyZ') || keysDown.has('ArrowUp')) fwd += moveSpeed;
+      if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) fwd -= moveSpeed;
+      if (keysDown.has('KeyA') || keysDown.has('KeyQ') || keysDown.has('ArrowLeft')) right -= moveSpeed;
+      if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) right += moveSpeed;
+      if (fwd !== 0 || right !== 0) walkStep(fwd, right);
+
+      controls.update();
+      composer.render();
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.__TLV_DEBUG = {
+      setCamera: (pos, target) => {
+        camera.position.set(...pos);
+        controls.target.set(...target);
+        controls.update();
+      },
+      setPreset,
+      walkStep,
+      getStats: () => ({
+        loadedBuilding: !!loadedBuilding,
+        loadedFurn: !!loadedFurn,
+        activePreset,
+        camPos: camera.position.toArray(),
+        target: controls.target.toArray(),
+      }),
+    };
+  </script>
+</body>
+</html>
