@@ -9,6 +9,7 @@
     function setDrawer(open) {
       toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       drawer.classList.toggle('is-open', open);
+      document.body.classList.toggle('nav-open', open);
     }
     toggleBtn.addEventListener('click', () => {
       setDrawer(toggleBtn.getAttribute('aria-expanded') !== 'true');
