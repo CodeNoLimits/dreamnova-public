@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tel Aviv Coastal Residence — Interactive 3D World | DreamNova Real Estate</title>
+  <meta name="description" content="Real-time photorealistic 3D Gaussian Splatting architectural walkthrough of a luxury Tel Aviv tower and sea-view penthouse." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏙️</text></svg>" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three.module.js",
+      "three/addons/": "./addons/"
+    }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #07090e; color: #f4f1ea;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    #topbar {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center;
+      pointer-events: none;
+    }
+    .panel {
+      pointer-events: auto;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      background: rgba(10, 13, 20, 0.78); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 6px 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .brand {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: #e8c987;
+      padding-right: 6px; border-right: 1px solid rgba(255,255,255,0.14); margin-right: 2px;
+    }
+    button, a.cta {
+      background: rgba(255,255,255,0.08); color: #f4f1ea; border: 1px solid rgba(255,255,255,0.18);
+      padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 500;
+      cursor: pointer; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    button:hover, a.cta:hover { background: rgba(255,255,255,0.18); }
+    button.active { background: #e8c987; color: #0e1117; border-color: #e8c987; font-weight: 600; }
+    a.cta.primary { background: #e8c987; color: #0e1117; border-color: #e8c987; font-weight: 600; }
+    a.cta.primary:hover { background: #f2d79c; }
+    #bottombar {
+      position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    #status {
+      pointer-events: auto;
+      background: rgba(10, 13, 20, 0.80); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+      padding: 8px 12px; font-size: 12px; color: #cbd5e1;
+    }
+    #walk-pad {
+      pointer-events: auto;
+      display: flex; gap: 6px; align-items: center;
+      background: rgba(10, 13, 20, 0.80); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 6px 10px;
+    }
+    #walk-pad button { padding: 5px 9px; font-size: 11px; }
+    #loader {
+      position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      background: rgba(7, 9, 14, 0.88); backdrop-filter: blur(10px);
+      transition: opacity 0.25s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(232,201,135,0.2); border-top-color: #e8c987;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <div id="loader-text" style="font-size:13px;color:#e8c987;">Loading Photorealistic 3DGS Scene…</div>
+  </div>
+
+  <div id="topbar">
+    <div class="panel">
+      <span class="brand">DreamNova · Tel Aviv 3D Twin</span>
+      <button id="btn-tower" class="active">Exterior Tower</button>
+      <button id="btn-penthouse">Sea-View Penthouse</button>
+      <button id="btn-orbit">Auto-Orbit: OFF</button>
+      <button id="btn-reset">Reset View</button>
+      <button id="btn-fs">Fullscreen</button>
+    </div>
+    <div class="panel">
+      <a class="cta" href="../">← Real Estate Hub</a>
+      <a class="cta primary" href="https://wa.me/972584921492" target="_blank" rel="noopener noreferrer">Order Custom 3D Twin ↗</a>
+    </div>
+  </div>
+
+  <div id="bottombar">
+    <div id="status">Loading 3D Gaussian Splatting model…</div>
+    <div id="walk-pad" aria-label="Walkthrough controls">
+      <span style="font-size:11px;color:#94a3b8;margin-right:4px;">Walk (WASD):</span>
+      <button data-move="fwd" title="Move Forward (W / Up)">▲ Forward</button>
+      <button data-move="back" title="Move Back (S / Down)">▼ Back</button>
+      <button data-move="left" title="Strafe Left (A / Left)">◀</button>
+      <button data-move="right" title="Strafe Right (D / Right)">▶</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "./lib/OrbitControls.js";
+    import { SparkRenderer, SplatMesh } from "./lib/spark.module.min.js";
+
+    const wrap = document.getElementById("canvas-wrap");
+    const loaderEl = document.getElementById("loader");
+    const loaderText = document.getElementById("loader-text");
+    const statusEl = document.getElementById("status");
+    const btnTower = document.getElementById("btn-tower");
+    const btnPenthouse = document.getElementById("btn-penthouse");
+    const btnOrbit = document.getElementById("btn-orbit");
+    const btnReset = document.getElementById("btn-reset");
+    const btnFs = document.getElementById("btn-fs");
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07090e);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.02, 500);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+
+    const spark = new SparkRenderer({ renderer });
+    scene.add(spark);
+
+    let meta = null;
+    let currentKey = "tower";
+    let currentSplat = null;
+    let autoOrbit = false;
+    let currentScale = 0.35;
+    const keys = new Set();
+    let activePadDir = null;
+
+    function applyCameraFromMeta(key) {
+      if (!meta || !meta[key]) return;
+      const m = meta[key];
+      const c2w = m.c2w_mid || m.c2w_start;
+      currentScale = Math.max(m.scene_scale || 0.4, 0.05);
+      // M_flip = diag(1, -1, -1) matching splat.rotation.x = Math.PI
+      const px = c2w[0][3], py = -c2w[1][3], pz = -c2w[2][3];
+      const fx = c2w[0][2], fy = -c2w[1][2], fz = -c2w[2][2];
+      const ux = -c2w[0][1], uy = c2w[1][1], uz = c2w[2][1];
+      camera.position.set(px, py, pz);
+      camera.up.set(ux, uy, uz).normalize();
+      controls.target.set(
+        px + fx * currentScale * 1.8,
+        py + fy * currentScale * 1.8,
+        pz + fz * currentScale * 1.8
+      );
+      controls.update();
+    }
+
+    async function loadScene(key) {
+      currentKey = key;
+      btnTower.classList.toggle("active", key === "tower");
+      btnPenthouse.classList.toggle("active", key === "penthouse");
+      const file = key === "tower" ? "tel_aviv_tower.spz" : "tel_aviv_penthouse.spz";
+      const label = key === "tower" ? "Exterior Tower" : "Sea-View Penthouse";
+      loaderEl.classList.remove("hidden");
+      loaderText.textContent = `Loading ${label} (${file})…`;
+      statusEl.textContent = `Loading 3DGS (${label})…`;
+
+      if (currentSplat) {
+        scene.remove(currentSplat);
+        if (typeof currentSplat.dispose === "function") currentSplat.dispose();
+        currentSplat = null;
+      }
+
+      applyCameraFromMeta(key);
+
+      const splat = new SplatMesh({
+        url: `./assets/${file}`,
+      });
+      splat.rotation.x = Math.PI;
+      scene.add(splat);
+      currentSplat = splat;
+      if (splat.initialized && typeof splat.initialized.then === "function") {
+        await splat.initialized;
+      }
+      applyCameraFromMeta(key);
+      loaderEl.classList.add("hidden");
+      statusEl.textContent = `Live 3DGS (${label}) · Drag = 3D Orbit · Scroll = Zoom · WASD/Arrows = Walk inside`;
+    }
+
+    btnTower.addEventListener("click", () => loadScene("tower"));
+    btnPenthouse.addEventListener("click", () => loadScene("penthouse"));
+    btnReset.addEventListener("click", () => applyCameraFromMeta(currentKey));
+    btnOrbit.addEventListener("click", () => {
+      autoOrbit = !autoOrbit;
+      btnOrbit.textContent = `Auto-Orbit: ${autoOrbit ? "ON" : "OFF"}`;
+      btnOrbit.classList.toggle("active", autoOrbit);
+    });
+    btnFs.addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    window.addEventListener("keydown", (e) => keys.add(e.code));
+    window.addEventListener("keyup", (e) => keys.delete(e.code));
+    document.querySelectorAll("#walk-pad button[data-move]").forEach((b) => {
+      const dir = b.getAttribute("data-move");
+      b.addEventListener("pointerdown", () => { activePadDir = dir; });
+      b.addEventListener("pointerup", () => { activePadDir = null; });
+      b.addEventListener("pointerleave", () => { activePadDir = null; });
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    try {
+      const resp = await fetch("./assets/cameras_meta.json");
+      meta = await resp.json();
+    } catch (e) {
+      console.error("Failed to load cameras_meta.json:", e);
+    }
+
+    await loadScene("tower");
+
+    const fwdVec = new THREE.Vector3();
+    const rightVec = new THREE.Vector3();
+    const moveVec = new THREE.Vector3();
+    let prevTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - prevTime) / 1000, 0.05);
+      prevTime = now;
+
+      moveVec.set(0, 0, 0);
+      camera.getWorldDirection(fwdVec);
+      rightVec.crossVectors(fwdVec, camera.up).normalize();
+
+      if (keys.has("KeyW") || keys.has("ArrowUp") || activePadDir === "fwd") moveVec.add(fwdVec);
+      if (keys.has("KeyS") || keys.has("ArrowDown") || activePadDir === "back") moveVec.sub(fwdVec);
+      if (keys.has("KeyD") || keys.has("ArrowRight") || activePadDir === "right") moveVec.add(rightVec);
+      if (keys.has("KeyA") || keys.has("ArrowLeft") || activePadDir === "left") moveVec.sub(rightVec);
+
+      if (moveVec.lengthSq() > 0) {
+        moveVec.normalize().multiplyScalar(currentScale * 0.55 * dt);
+        camera.position.add(moveVec);
+        controls.target.add(moveVec);
+      }
+
+      controls.autoRotate = autoOrbit;
+      controls.autoRotateSpeed = 0.7;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
