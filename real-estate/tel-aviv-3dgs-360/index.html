@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Tel Aviv Coastal Residence — Voie 2 : 3D Gaussian Splatting 360°</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5c478'/%3E%3Cstop offset='1' stop-color='%23b56a28'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23120e0b'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three.module.js",
+      "three/addons/": "./addons/"
+    }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #14100d; color: #f6efe4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    #top-bar {
+      position: fixed; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; flex-wrap: wrap; pointer-events: none; z-index: 20;
+    }
+    .glass-pill {
+      pointer-events: auto;
+      background: rgba(14, 12, 10, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(240, 196, 130, 0.34);
+      border-radius: 12px;
+      padding: 8px 13px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .brand-title { font-size: 13px; font-weight: 700; color: #f5c882; }
+    .brand-sub { font-size: 11px; color: #d8c8b4; opacity: 0.9; }
+    .btn {
+      pointer-events: auto; cursor: pointer;
+      border: 1px solid rgba(240, 196, 130, 0.36);
+      background: rgba(34, 28, 22, 0.86);
+      color: #f4ece0; border-radius: 8px; padding: 6px 11px;
+      font-size: 12px; font-weight: 600; text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { background: rgba(70, 52, 34, 0.92); border-color: #f5c882; }
+    .btn.active { background: linear-gradient(135deg, #f0bf74, #c57f30); color: #170e05; border-color: transparent; }
+    .btn.cross { background: rgba(255, 255, 255, 0.08); border-color: rgba(240, 196, 130, 0.55); color: #ffe2b3; }
+    #bottom-bar {
+      position: fixed; bottom: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 10px; flex-wrap: wrap; pointer-events: none; z-index: 20;
+    }
+    .hint-box {
+      pointer-events: auto;
+      background: rgba(14, 12, 10, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(240, 196, 130, 0.28);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #dfd1be;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div id="top-bar">
+    <div class="glass-pill">
+      <div>
+        <div class="brand-title">Tel Aviv Coastal Residence · Voie 2 : 3D Gaussian Splatting 360°</div>
+        <div class="brand-sub" id="status-sub">Chargement du modèle 3DGS raytracé 360°…</div>
+      </div>
+    </div>
+    <div class="glass-pill">
+      <button id="btn-tower" class="btn active">1. Tour Extérieure 360°</button>
+      <button id="btn-penthouse" class="btn">2. Penthouse Intérieur 360°</button>
+      <button id="btn-orbit" class="btn">Orbite Auto</button>
+      <button id="btn-reset" class="btn">Réinitialiser</button>
+      <a class="btn cross" href="../tel-aviv-solid-3d/">Comparer : Voie 1 (3D Solide)</a>
+    </div>
+  </div>
+
+  <div id="bottom-bar">
+    <div class="hint-box">
+      <strong>360° Complet Raytracé</strong> : cliquer-glisser pour tourner à 360° · molette pour zoomer · <code>WASD</code>/flèches pour explorer le Penthouse
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from './lib/OrbitControls.js';
+    import { SparkRenderer, SplatMesh } from './lib/spark.module.min.js';
+
+    const wrap = document.getElementById('canvas-wrap');
+    const statusSub = document.getElementById('status-sub');
+    const btnTower = document.getElementById('btn-tower');
+    const btnPenthouse = document.getElementById('btn-penthouse');
+    const btnOrbit = document.getElementById('btn-orbit');
+    const btnReset = document.getElementById('btn-reset');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1b1612);
+
+    new THREE.TextureLoader().load('./assets/sunset_sky_4k.jpg', (skyTex) => {
+      skyTex.mapping = THREE.EquirectangularReflectionMapping;
+      skyTex.colorSpace = THREE.SRGBColorSpace;
+      scene.background = skyTex;
+    });
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.08, 900);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+
+    const spark = new SparkRenderer({ renderer });
+    scene.add(spark);
+
+    const VIEWS = {
+      tower: {
+        file: './assets/tel_aviv_360_tower.spz',
+        pos: [24.0, 12.0, 45.0],
+        target: [0.0, 16.5, 0.0],
+        minDist: 16.0,
+        maxDist: 68.0,
+        maxPolar: Math.PI * 0.49,
+      },
+      penthouse: {
+        file: './assets/tel_aviv_360_penthouse.spz',
+        pos: [2.6, 30.72, -2.8],
+        target: [-1.0, 30.4, 12.0],
+        minDist: 1.2,
+        maxDist: 15.0,
+        maxPolar: Math.PI * 0.56,
+      },
+    };
+
+    let currentKey = 'tower';
+    let currentSplat = null;
+    let splatReady = false;
+    let autoOrbit = false;
+
+    function applyCameraBounds(key) {
+      const v = VIEWS[key];
+      camera.position.set(...v.pos);
+      controls.target.set(...v.target);
+      controls.minDistance = v.minDist;
+      controls.maxDistance = v.maxDist;
+      controls.maxPolarAngle = v.maxPolar;
+      controls.update();
+    }
+
+    async function loadScene(key) {
+      currentKey = key;
+      splatReady = false;
+      btnTower.classList.toggle('active', key === 'tower');
+      btnPenthouse.classList.toggle('active', key === 'penthouse');
+      const v = VIEWS[key];
+      statusSub.textContent = `Chargement du nuage 3DGS : ${key === 'tower' ? 'Tour Extérieure 360°' : 'Penthouse Vue Mer 360°'}…`;
+
+      if (currentSplat) {
+        scene.remove(currentSplat);
+        if (typeof currentSplat.dispose === 'function') currentSplat.dispose();
+        currentSplat = null;
+      }
+
+      applyCameraBounds(key);
+      const splat = new SplatMesh({
+        url: v.file,
+        onLoad: () => {
+          splatReady = true;
+          statusSub.textContent = `3DGS 360° actif (${key === 'tower' ? 'Tour Extérieure' : 'Penthouse Vue Mer'}) · Orbite libre 360°`;
+        },
+      });
+      scene.add(splat);
+      currentSplat = splat;
+      if (splat.initialized && typeof splat.initialized.then === 'function') {
+        await splat.initialized;
+        splatReady = true;
+        applyCameraBounds(key);
+        statusSub.textContent = `3DGS 360° actif (${key === 'tower' ? 'Tour Extérieure' : 'Penthouse Vue Mer'}) · Orbite libre 360°`;
+      }
+    }
+
+    btnTower.addEventListener('click', () => loadScene('tower'));
+    btnPenthouse.addEventListener('click', () => loadScene('penthouse'));
+    btnReset.addEventListener('click', () => applyCameraBounds(currentKey));
+    btnOrbit.addEventListener('click', () => {
+      autoOrbit = !autoOrbit;
+      btnOrbit.classList.toggle('active', autoOrbit);
+    });
+
+    const keysDown = new Set();
+    window.addEventListener('keydown', (e) => keysDown.add(e.code));
+    window.addEventListener('keyup', (e) => keysDown.delete(e.code));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    await loadScene('tower');
+
+    let lastT = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
+
+      let fwd = 0, right = 0;
+      if (keysDown.has('KeyW') || keysDown.has('KeyZ') || keysDown.has('ArrowUp')) fwd += 6 * dt;
+      if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) fwd -= 6 * dt;
+      if (keysDown.has('KeyA') || keysDown.has('KeyQ') || keysDown.has('ArrowLeft')) right -= 6 * dt;
+      if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) right += 6 * dt;
+      if (fwd !== 0 || right !== 0) {
+        const f = new THREE.Vector3();
+        camera.getWorldDirection(f);
+        f.y = 0;
+        if (f.lengthSq() > 1e-6) f.normalize();
+        const r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize();
+        const delta = new THREE.Vector3().addScaledVector(f, fwd).addScaledVector(r, right);
+        camera.position.add(delta);
+        controls.target.add(delta);
+        if (currentKey === 'penthouse') {
+          camera.position.x = THREE.MathUtils.clamp(camera.position.x, -8.5, 8.5);
+          camera.position.z = THREE.MathUtils.clamp(camera.position.z, -6.5, 12.2);
+          camera.position.y = THREE.MathUtils.clamp(camera.position.y, 29.8, 32.8);
+        }
+      }
+
+      controls.autoRotate = autoOrbit;
+      controls.autoRotateSpeed = 0.7;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.__TLV_DEBUG = {
+      setCamera: (pos, target) => {
+        controls.minDistance = 0.5;
+        controls.maxDistance = 150.0;
+        camera.position.set(...pos);
+        controls.target.set(...target);
+        controls.update();
+      },
+      switchScene: (name) => loadScene(name),
+      getStats: () => ({ splatReady, currentKey, camPos: camera.position.toArray(), target: controls.target.toArray() }),
+    };
+  </script>
+</body>
+</html>
