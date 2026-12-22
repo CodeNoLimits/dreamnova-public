@@ -199,7 +199,7 @@
     const leads = Number(rLeads.value);
     const close = Number(rClose.value) / 100;
     const monthlyLost = Math.round(deal * leads * 4 * close);
-    const paybackDays = Math.max(1, Math.round((990 / Math.max(1, monthlyLost)) * 30));
+    const paybackDays = Math.max(1, Math.round((2690 / Math.max(1, monthlyLost)) * 30));
     vDeal.textContent = '$' + deal.toLocaleString('en-US');
     vLeads.textContent = leads + (leads === 1 ? ' lead' : ' leads');
     vClose.textContent = Math.round(close * 100) + '%';
@@ -220,7 +220,7 @@
     window.open('https://wa.me/972584921492?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener,noreferrer');
   });
   document.getElementById('btn-mailto').addEventListener('click', function () {
-    const subj = encodeURIComponent('DreamNova US AI Sprint Inquiry ($990 / Systems)');
+    const subj = encodeURIComponent('DreamNova US AI Voice Inquiry ($2,690 + $675/mo / Systems)');
     window.location.href = `mailto:davidamortech@gmail.com?subject=${subj}&body=${encodeURIComponent(buildMessage())}`;
   });
 

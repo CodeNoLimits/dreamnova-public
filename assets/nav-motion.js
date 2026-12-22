@@ -90,7 +90,7 @@
   // 5. Cmd+K Quick Switcher Modal (Zero innerHTML)
   const prefix = document.querySelector('meta[name="dn-root"]')?.content || './';
   const navItems = [
-    { label: 'Studio · $990 One-Shot AI Voice Sprint', sub: 'Core 72h Offer', href: prefix },
+    { label: 'Studio · 24/7 AI Voice Engine ($2,690)', sub: 'Core 72h Offer', href: prefix },
     { label: 'High-Tech Systems · 6 Connected Engines', sub: 'Voice + Web + SEO + CRM + 3D', href: prefix + 'systems/' },
     { label: 'Private AI · Sovereign Gemma 4 On-Prem Nodes', sub: 'Zero Egress + TCO Calc', href: prefix + 'private-ai/' },
     { label: 'DreamNova Cyber · OWASP LLM & Red-Teaming', sub: 'White-Hat PR Fixes', href: prefix + 'cyber/' },
