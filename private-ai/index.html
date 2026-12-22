@@ -118,6 +118,61 @@
       </div>
     </section>
 
+    <section id="videos" style="padding:48px 0 12px;">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:24px;">
+          <div class="section-kicker">Film Showcase · EN / עברית / FR</div>
+          <h2>Watch How DreamNova Private AI Works</h2>
+          <p>Switch languages below for our full DreamNova Studio film (EN, עברית, FR), the 78-second French Private AI deep-dive briefing, and the live architecture loop.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Private AI video language selector" style="margin-bottom:18px;display:inline-flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="tab-btn active" data-pv-src="../assets/dreamnova-signature-en.mp4" data-pv-poster="../assets/dreamnova-signature-en-poster.jpg" data-pv-kicker="Studio Film · English (29s)" data-pv-title="We Build the Impossible — Including Private AI" data-pv-desc="Full English overview featuring the air-gapped Private AI vault, AI agents, CRM systems, and 3D experiences.">EN Film</button>
+          <button type="button" class="tab-btn" data-pv-src="../assets/dreamnova-signature-he.mp4" data-pv-poster="../assets/dreamnova-signature-he-poster.jpg" data-pv-kicker="סרטון תדמית · עברית (29 שניות)" data-pv-title="אנחנו בונים את הבלתי אפשרי — בינה מלאכותית פרטית" data-pv-desc="סקירה מלאה בעברית הכוללת בינה מלאכותית פרטית, סוכני AI, מערכות CRM וחוויות תלת-ממד.">עברית</button>
+          <button type="button" class="tab-btn" data-pv-src="../assets/dreamnova-signature-fr.mp4" data-pv-poster="../assets/dreamnova-signature-fr-poster.jpg" data-pv-kicker="Film Studio · Français (29s)" data-pv-title="DreamNova — IA Privée &amp; Systèmes" data-pv-desc="Présentation complète en français : coffre-fort IA privée, agents autonomes, CRM et expériences 3D.">FR Film</button>
+          <button type="button" class="tab-btn" data-pv-src="../assets/demo-private-ai-fr.mp4" data-pv-poster="../assets/demo-private-ai-poster.jpg" data-pv-kicker="Briefing Narré · Français (78s)" data-pv-title="IA Privée sur Documents d'Entreprise" data-pv-desc="Démonstration détaillée de 78 secondes en français sur le déploiement local et la confidentialité documentaire.">FR Deep Dive (78s)</button>
+          <button type="button" class="tab-btn" data-pv-src="../assets/demo-private-ai-loop.mp4" data-pv-poster="../assets/demo-private-ai-poster.jpg" data-pv-kicker="Architecture Loop · 8s" data-pv-title="Air-Gapped Document Vault Visual" data-pv-desc="Ambient dark-and-gold architectural loop illustrating isolated local document retrieval.">Architecture Loop</button>
+        </div>
+        <div class="showcase-split">
+          <div class="showcase-media" style="aspect-ratio:16/9;">
+            <video id="private-ai-showcase-video" src="../assets/dreamnova-signature-en.mp4" poster="../assets/dreamnova-signature-en-poster.jpg" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+          </div>
+          <div class="showcase-copy">
+            <div class="section-kicker" id="pv-kicker" style="color:var(--emerald);">Studio Film · English (29s)</div>
+            <h3 id="pv-title" style="margin-bottom:10px;font-size:1.4rem;">We Build the Impossible — Including Private AI</h3>
+            <p id="pv-desc" style="margin:0 0 18px;color:var(--muted);font-size:0.93rem;">
+              Full English overview featuring the air-gapped Private AI vault, AI agents, CRM systems, and 3D experiences.
+            </p>
+            <button type="button" id="pv-play-btn" class="btn btn-primary btn-sm">▶ Play With Sound</button>
+          </div>
+        </div>
+      </div>
+      <script>
+        (() => {
+          const vid = document.getElementById('private-ai-showcase-video');
+          const kicker = document.getElementById('pv-kicker');
+          const title = document.getElementById('pv-title');
+          const desc = document.getElementById('pv-desc');
+          const playBtn = document.getElementById('pv-play-btn');
+          const btns = document.querySelectorAll('[data-pv-src]');
+          btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+              btns.forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              vid.pause();
+              vid.src = btn.dataset.pvSrc;
+              vid.poster = btn.dataset.pvPoster;
+              kicker.textContent = btn.dataset.pvKicker;
+              title.textContent = btn.dataset.pvTitle;
+              desc.textContent = btn.dataset.pvDesc;
+              vid.load();
+              vid.play().catch(() => {});
+            });
+          });
+          playBtn?.addEventListener('click', () => { vid.muted = false; vid.play().catch(() => {}); });
+        })();
+      </script>
+    </section>
+
     <section id="calculator">
       <div class="container">
         <div class="section-head">

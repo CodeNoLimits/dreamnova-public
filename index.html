@@ -298,6 +298,38 @@
             <button type="button" id="btn-play-rescue" class="btn btn-secondary btn-sm">▶ Play Live Rescue Trace (Sound On)</button>
           </div>
         </div>
+        <div class="showcase-split" id="signature-film" style="margin-top:28px;">
+          <div class="showcase-media" style="aspect-ratio:16/9;">
+            <video id="signature-film-video" src="./assets/dreamnova-signature-en.mp4" poster="./assets/dreamnova-signature-en-poster.jpg" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+          </div>
+          <div class="showcase-copy">
+            <div class="section-kicker" style="color:var(--emerald);">Studio Signature Film · 29 Seconds</div>
+            <h3 style="margin-bottom:10px;font-size:1.4rem;">We Build the Impossible</h3>
+            <p style="margin:0 0 14px;color:var(--muted);font-size:0.93rem;">
+              Watch DreamNova’s complete showcase — Private AI, AI Agents, CRM, Websites, 3D Experiences &amp; Reels — in English, Hebrew, or French.
+            </p>
+            <div class="tabs" role="tablist" aria-label="Signature film language" style="margin-bottom:14px;display:inline-flex;gap:6px;">
+              <button type="button" class="tab-btn active" data-sig-src="./assets/dreamnova-signature-en.mp4" data-sig-poster="./assets/dreamnova-signature-en-poster.jpg">EN</button>
+              <button type="button" class="tab-btn" data-sig-src="./assets/dreamnova-signature-he.mp4" data-sig-poster="./assets/dreamnova-signature-he-poster.jpg">עברית</button>
+              <button type="button" class="tab-btn" data-sig-src="./assets/dreamnova-signature-fr.mp4" data-sig-poster="./assets/dreamnova-signature-fr-poster.jpg">FR</button>
+            </div>
+            <div>
+              <a class="btn btn-secondary btn-sm" href="./private-ai/#videos">Explore Private AI Videos →</a>
+            </div>
+          </div>
+          <script>
+            (() => {
+              const v = document.getElementById('signature-film-video');
+              const bs = document.querySelectorAll('[data-sig-src]');
+              bs.forEach(b => b.addEventListener('click', () => {
+                bs.forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                v.pause(); v.src = b.dataset.sigSrc; v.poster = b.dataset.sigPoster;
+                v.load(); v.play().catch(() => {});
+              }));
+            })();
+          </script>
+        </div>
       </div>
     </section>
 
