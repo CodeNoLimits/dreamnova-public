@@ -90,13 +90,15 @@
   // 5. Cmd+K Quick Switcher Modal (Zero innerHTML)
   const prefix = document.querySelector('meta[name="dn-root"]')?.content || './';
   const navItems = [
-    { label: 'Studio · 24/7 AI Voice Engine ($2,690)', sub: 'Core 72h Offer', href: prefix },
-    { label: 'High-Tech Systems · 6 Connected Engines', sub: 'Voice + Web + SEO + CRM + 3D', href: prefix + 'systems/' },
+    { label: 'DreamNova Tech · 24/7 AI Voice Engine ($2,690)', sub: 'Core 72h Offer', href: prefix },
+    { label: 'All 7 Official DreamNova Offers', sub: 'Unified Studio × Tech Pricing', href: 'https://dreamnova.studio/en/offers/' },
+    { label: 'DreamNova Studio · Creative, Sites, Reels & 3D', sub: 'dreamnova.studio', href: 'https://dreamnova.studio/en/' },
     { label: 'Private AI · Sovereign Gemma 4 On-Prem Nodes', sub: 'Zero Egress + TCO Calc', href: prefix + 'private-ai/' },
-    { label: 'Instant Demo Studio · 5s Live Voice & Site Builder', sub: 'Self-Service AI Preview', href: 'https://hub.dreamnovamcp.com/instant-demo-studio-v1/' },
-    { label: 'Verified Agency Portfolio · Films, 360° & Voice AI', sub: 'Production Showcase', href: 'https://hub.dreamnovamcp.com/dreamnova-portfolio-v1/' },
-    { label: 'Security Hygiene · Pre-Deployment Architecture Review', sub: 'Included in Builds', href: prefix + 'cyber/' },
-    { label: 'Real Estate 3D · Tel Aviv Worlds & Mas Rechisha', sub: 'EN / FR / HE + 2026 Calc', href: prefix + 'real-estate/' },
+    { label: 'Security Hygiene · PhantomStage QA', sub: 'Pre-Deploy Hardening', href: prefix + 'cyber/' },
+    { label: 'High-Tech Systems · 6 Connected Engines', sub: 'Voice + Web + SEO + CRM + 3D', href: prefix + 'systems/' },
+    { label: 'DreamNova Academy · Complete Course ($97)', sub: '78 Chapters · EN / FR / HE', href: 'https://dreamnova-academy.vercel.app/en/' },
+    { label: 'Instant Demo Studio · 5s Live Voice & Site Builder', sub: 'Self-Service AI Preview', href: 'https://hub.dreamnovamcp.com/instant-demo-studio-v1/?lang=en' },
+    { label: 'Verified Agency Portfolio · Films, 360° & Voice AI', sub: 'Production Showcase', href: 'https://hub.dreamnovamcp.com/dreamnova-portfolio-v1/?lang=en' },
     { label: 'WhatsApp Engineering Desk', sub: 'Instant Human Scoping', href: 'https://wa.me/972584921492?text=' + encodeURIComponent('Hi DreamNova, scoping a high-impact AI architecture build.') }
   ];
 
