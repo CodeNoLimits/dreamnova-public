@@ -1669,10 +1669,10 @@ html.dn-anim .reveal.is-visible {
   .eyebrow {
     font-size: 0.62rem;
     letter-spacing: 0.04em;
-    padding: 5px 11px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    padding: 6px 12px;
+    border-radius: 14px;
+    white-space: normal;
+    line-height: 1.4;
   }
   section { padding: 52px 0; }
   .calc-card, .intake-box, .card, .pillar-card, .showcase-copy, .video-reel-card, .founder-card { padding: 22px; }
