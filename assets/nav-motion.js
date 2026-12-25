@@ -93,7 +93,9 @@
     { label: 'Studio · 24/7 AI Voice Engine ($2,690)', sub: 'Core 72h Offer', href: prefix },
     { label: 'High-Tech Systems · 6 Connected Engines', sub: 'Voice + Web + SEO + CRM + 3D', href: prefix + 'systems/' },
     { label: 'Private AI · Sovereign Gemma 4 On-Prem Nodes', sub: 'Zero Egress + TCO Calc', href: prefix + 'private-ai/' },
-    { label: 'DreamNova Cyber · OWASP LLM & Red-Teaming', sub: 'White-Hat PR Fixes', href: prefix + 'cyber/' },
+    { label: 'Instant Demo Studio · 5s Live Voice & Site Builder', sub: 'Self-Service AI Preview', href: 'https://hub.dreamnovamcp.com/instant-demo-studio-v1/' },
+    { label: 'Verified Agency Portfolio · Films, 360° & Voice AI', sub: 'Production Showcase', href: 'https://hub.dreamnovamcp.com/dreamnova-portfolio-v1/' },
+    { label: 'Security Hygiene · Pre-Deployment Architecture Review', sub: 'Included in Builds', href: prefix + 'cyber/' },
     { label: 'Real Estate 3D · Tel Aviv Worlds & Mas Rechisha', sub: 'EN / FR / HE + 2026 Calc', href: prefix + 'real-estate/' },
     { label: 'WhatsApp Engineering Desk', sub: 'Instant Human Scoping', href: 'https://wa.me/972584921492?text=' + encodeURIComponent('Hi DreamNova, scoping a high-impact AI architecture build.') }
   ];
@@ -109,7 +111,7 @@
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'cmd-input';
-  input.placeholder = 'Jump to pillar (Systems, Private AI, Cyber, Real Estate, WhatsApp)…';
+  input.placeholder = 'Jump to pillar (Instant Demo, Portfolio, Systems, Private AI, Security Hygiene, WhatsApp)…';
   const list = document.createElement('div');
   list.className = 'cmd-list';
   dialog.append(input, list);
@@ -295,8 +297,8 @@
         ctx.stroke();
 
         const probes = compact
-          ? ['SAST SECRETS: 0/21', 'OWASP LLM: PASS', 'STRICT CSP: PASS']
-          : ['SAST SECRET SCAN: 0/21', 'OWASP LLM01..10: PASS', 'STRICT CSP + HSTS: PASS'];
+          ? ['CLIENT SECRETS: 0', 'SCRIPT-SRC: SELF', 'SECURITY.TXT: 200']
+          : ['FRONTEND SECRETS: 0 EXPOSED', 'CSP SCRIPT-SRC: SELF', 'TLSv1.3 + RFC 9116: LIVE'];
         const textX = compact ? w * 0.42 : w * 0.48;
         probes.forEach((txt, i) => {
           const y = 28 + i * 26;
@@ -349,4 +351,46 @@
     }
     drawFrame();
   });
+
+  // Externalized Signature Film language switcher (CSP-compliant)
+  const sigVid = document.getElementById('signature-film-video');
+  const sigBtns = document.querySelectorAll('[data-sig-src]');
+  if (sigVid && sigBtns.length) {
+    sigBtns.forEach(b => b.addEventListener('click', () => {
+      sigBtns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      sigVid.pause();
+      sigVid.src = b.dataset.sigSrc;
+      sigVid.poster = b.dataset.sigPoster;
+      sigVid.load();
+      sigVid.play().catch(() => {});
+    }));
+  }
+
+  // Externalized Private AI Film switcher (CSP-compliant)
+  const pvVid = document.getElementById('private-ai-showcase-video');
+  const pvBtns = document.querySelectorAll('[data-pv-src]');
+  if (pvVid && pvBtns.length) {
+    const kicker = document.getElementById('pv-kicker');
+    const title = document.getElementById('pv-title');
+    const desc = document.getElementById('pv-desc');
+    const playBtn = document.getElementById('pv-play-btn');
+    pvBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        pvBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        pvVid.pause();
+        pvVid.src = btn.dataset.pvSrc;
+        pvVid.poster = btn.dataset.pvPoster;
+        if (kicker) kicker.textContent = btn.dataset.pvKicker;
+        if (title) title.textContent = btn.dataset.pvTitle;
+        if (desc) desc.textContent = btn.dataset.pvDesc;
+        pvVid.load();
+        pvVid.play().catch(() => {});
+      });
+    });
+    if (playBtn) {
+      playBtn.addEventListener('click', () => { pvVid.muted = false; pvVid.play().catch(() => {}); });
+    }
+  }
 })();

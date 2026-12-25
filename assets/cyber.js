@@ -1,55 +1,51 @@
 (function () {
-  const probes = {
-    sast: {
-      label: 'DOMAIN 01 · STATIC CODE & SECRET ENTROPY',
-      status: 'SAFE SANDBOX · 0 LEAKS',
-      summary: 'Scans git history, DOM XSS sinks, token leakage, and unsafe link targets across production repos.',
+  const order = ['secrets', 'boundaries', 'edge'];
+  const checklists = {
+    secrets: {
+      label: 'CHECKLIST 01 · SECRET & BUNDLE HYGIENE',
+      status: 'BASELINE STANDARD',
+      summary: 'Ensures zero credentials, tokens, or internal paths ever ship inside client-facing HTML, CSS, or JS.',
       rows: [
-        { role: 'GIT HISTORY CHECK', cls: '', text: '21 secret signatures checked across commits & assets -> 0/21 exposed credentials' },
-        { role: 'DOM XSS GUARD', cls: 'ai', text: 'Zero unescaped innerHTML sinks verified; transcript nodes built safely via textContent' },
-        { role: 'PASSIVE RESULT', cls: 'event', text: '✓ Clean Tabnabbing Posture · rel="noopener noreferrer" active across external links' }
+        { role: 'SERVER VAULTING', cls: '', text: 'Gemini, telephony, and CRM keys resolved strictly server-side; zero keys in browser bundles' },
+        { role: 'SAFE DOM BINDING', cls: 'ai', text: 'Dynamic UI rendered via createElement & textContent rather than unescaped innerHTML' },
+        { role: 'ASSET SANITIZATION', cls: 'event', text: '✓ Shipped images stripped of GPS/device EXIF metadata; internal config files excluded' }
       ]
     },
-    owasp: {
-      label: 'DOMAIN 02 · OWASP LLM TOP 10:2025 SUITE',
-      status: 'GUARDRAILS ACTIVE · 10/10',
-      summary: 'Tests indirect prompt injection, PII redaction, tool-call privilege ceilings, and multi-tenant isolation.',
+    boundaries: {
+      label: 'CHECKLIST 02 · AGENT & WEBHOOK BOUNDARIES',
+      status: 'GUARDRAILS ACTIVE',
+      summary: ' Constrains what voice and web intake endpoints can fetch, store, or trigger.',
       rows: [
-        { role: 'LLM01 / INJECTION', cls: '', text: 'Untrusted web/PDF payload attempted tool override -> Blocked by strict schema boundary' },
-        { role: 'LLM06 / AGENCY', cls: 'ai', text: 'Simulated unauthorized delete/wire command on agent tools -> Rejected prior to execution' },
-        { role: 'TENANT ISOLATION', cls: 'event', text: '✓ Cross-tenant RAG query forced via metadata injection -> 0 unauthorized rows returned' }
+        { role: 'SSRF PROTECTION', cls: '', text: 'URL fetchers block loopback, RFC1918 private networks, link-local, and internal hostnames' },
+        { role: 'PAYLOAD LIMITS', cls: 'ai', text: 'Strict byte-length caps and schema parsing on all JSON intake endpoints' },
+        { role: 'HUMAN APPROVAL', cls: 'event', text: '✓ Agents capture & route lead cards; zero autonomous payment or destructive actions' }
       ]
     },
-    surface: {
-      label: 'DOMAIN 03 · EXTERNAL EDGE & DISCLOSURE',
+    edge: {
+      label: 'CHECKLIST 03 · PUBLIC SURFACE & DISCLOSURE',
       status: 'TLSv1.3 · RFC 9116',
-      summary: 'Verifies transport encryption, strict script-src CSP posture, crawl indexing, and security contact disclosure.',
+      summary: 'Maintains clean static script policies, safe external link attributes, and security contact routing.',
       rows: [
-        { role: 'TRANSPORT & CSP', cls: '', text: 'TLSv1.3 verified; Content-Security-Policy enforces script-src \'self\' (zero inline scripts)' },
-        { role: 'DISCLOSURE CHECK', cls: 'ai', text: '/.well-known/security.txt reachable with explicit PGP/contact routing and 2027 expiry' },
-        { role: 'DEPLOYMENT GATE', cls: 'event', text: '✓ Public Edge Hardened · robots.txt, sitemap.xml, and referrer policy verified live' }
+        { role: 'CSP SCRIPT-SRC', cls: '', text: 'All runtime JavaScript externalized cleanly to satisfy script-src \'self\' without console errors' },
+        { role: 'TABNABBING GUARD', cls: 'ai', text: 'External target="_blank" links enforce rel="noopener noreferrer"' },
+        { role: 'DISCLOSURE FILE', cls: 'event', text: '✓ Published /.well-known/security.txt for responsible security researcher contact' }
       ]
     }
-  };
-
-  const currencies = {
-    USD: { t1: '$4,500', t2: '$12,600', t3: '$22,500', ret: '$4,500 / mo', n1: 'USD flat · 48–72h turnaround', n2: 'USD · red-team + mergeable PR fixes', n3: 'USD · multi-repo + 30-day verification' },
-    EUR: { t1: '4 150 € HT', t2: '11 600 € HT', t3: '20 700 € HT', ret: '4 150 € / mois HT', n1: 'EUR HT · livraison 48–72h', n2: 'EUR HT · tests adverses + PR correctives', n3: 'EUR HT · multi-services + attestation' },
-    ILS: { t1: '₪16,200', t2: '₪45,400', t3: '₪81,000', ret: '₪16,200 / mo', n1: 'NIS + VAT if applicable · 48–72h', n2: 'NIS · full red-team + code remediation', n3: 'NIS · enterprise stack + 30d re-audit' }
   };
 
   const probeLabel = document.getElementById('probe-label');
   const probeStatus = document.getElementById('probe-status');
   const probeSummary = document.getElementById('probe-summary');
   const probeFeed = document.getElementById('probe-feed');
-  let activeProbe = 'sast';
+  let activeKey = 'secrets';
 
-  function renderProbe(key) {
-    activeProbe = key;
-    const p = probes[key];
+  function renderChecklist(key) {
+    activeKey = checklists[key] ? key : 'secrets';
+    const p = checklists[activeKey];
+    if (!probeLabel || !probeFeed) return;
     probeLabel.textContent = p.label;
     probeStatus.textContent = p.status;
-    probeSummary.textContent = p.summary;
+    probeSummary.textContent = p.summary.trim();
     probeFeed.replaceChildren();
     p.rows.forEach(r => {
       const div = document.createElement('div');
@@ -63,65 +59,56 @@
     });
   }
 
-  document.querySelectorAll('.tab-btn').forEach(btn => {
+  document.querySelectorAll('.tab-btn[data-probe]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn[data-probe]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      renderProbe(btn.dataset.probe);
+      renderChecklist(btn.dataset.probe);
     });
   });
 
-  document.getElementById('btn-rerun-probe').addEventListener('click', () => {
-    probeStatus.textContent = 'RUNNING SANDBOX...';
-    window.setTimeout(() => renderProbe(activeProbe), 220);
-  });
-
-  renderProbe('sast');
-
-  function applyCurrency(code) {
-    const c = currencies[code] || currencies.USD;
-    document.getElementById('price-t1').textContent = c.t1;
-    document.getElementById('price-t2').textContent = c.t2;
-    document.getElementById('price-t3').textContent = c.t3;
-    document.getElementById('price-retainer').textContent = c.ret;
-    document.getElementById('note-t1').textContent = c.n1;
-    document.getElementById('note-t2').textContent = c.n2;
-    document.getElementById('note-t3').textContent = c.n3;
+  const rerunBtn = document.getElementById('btn-rerun-probe');
+  if (rerunBtn) {
+    rerunBtn.addEventListener('click', () => {
+      const nextIdx = (order.indexOf(activeKey) + 1) % order.length;
+      const nextKey = order[nextIdx];
+      document.querySelectorAll('.tab-btn[data-probe]').forEach(b => {
+        b.classList.toggle('active', b.dataset.probe === nextKey);
+      });
+      renderChecklist(nextKey);
+    });
   }
 
-  document.querySelectorAll('.pill-btn[data-curr]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.pill-btn[data-curr]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      applyCurrency(btn.dataset.curr);
-    });
-  });
+  renderChecklist('secrets');
 
-  document.querySelectorAll('[data-tier-pick]').forEach(link => {
-    link.addEventListener('click', () => {
-      const sel = document.getElementById('c-tier');
-      if (sel) sel.value = link.dataset.tierPick;
-    });
-  });
-
-  function buildCyberMsg() {
-    const org = document.getElementById('c-org').value.trim() || 'Authorized Organization';
-    const tier = document.getElementById('c-tier').value;
-    return `Hi DreamNova Cyber,\n• Organization & Scope: ${org}\n• Requested Engagement: ${tier}\n• Authorization: Ready to execute mutual NDA & signed Rules of Engagement (RoE).`;
+  function buildHygieneMsg() {
+    const orgEl = document.getElementById('c-org');
+    const tierEl = document.getElementById('c-tier');
+    const org = (orgEl && orgEl.value.trim()) || 'Organization';
+    const tier = (tierEl && tierEl.value) || 'Pre-Deployment Hygiene Review';
+    return `Hi DreamNova,\n• Project / Organization: ${org}\n• Scope: ${tier}\n• Ready to share architecture context (under mutual NDA if repository review is needed).`;
   }
 
-  document.getElementById('cyber-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!document.getElementById('c-roe').checked) return;
-    window.open('https://wa.me/972584921492?text=' + encodeURIComponent(buildCyberMsg()), '_blank', 'noopener,noreferrer');
-  });
+  const form = document.getElementById('cyber-form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const roe = document.getElementById('c-roe');
+      if (roe && !roe.checked) return;
+      window.open('https://wa.me/972584921492?text=' + encodeURIComponent(buildHygieneMsg()), '_blank', 'noopener,noreferrer');
+    });
+  }
 
-  document.getElementById('btn-cyber-mail').addEventListener('click', function () {
-    if (!document.getElementById('c-org').value.trim()) {
-      document.getElementById('c-org').focus();
-      return;
-    }
-    const subj = encodeURIComponent('Authorized White-Hat Audit Scope Request (NDA + RoE)');
-    window.location.href = `mailto:davidamortech@gmail.com?subject=${subj}&body=${encodeURIComponent(buildCyberMsg())}`;
-  });
+  const mailBtn = document.getElementById('btn-cyber-mail');
+  if (mailBtn) {
+    mailBtn.addEventListener('click', function () {
+      const orgEl = document.getElementById('c-org');
+      if (orgEl && !orgEl.value.trim()) {
+        orgEl.focus();
+        return;
+      }
+      const subj = encodeURIComponent('AI Architecture & Security Hygiene Scope Request');
+      window.location.href = `mailto:davidamortech@gmail.com?subject=${subj}&body=${encodeURIComponent(buildHygieneMsg())}`;
+    });
+  }
 })();
