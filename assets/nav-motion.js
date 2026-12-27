@@ -90,16 +90,19 @@
   // 5. Cmd+K Quick Switcher Modal (Zero innerHTML)
   const prefix = document.querySelector('meta[name="dn-root"]')?.content || './';
   const navItems = [
-    { label: 'DreamNova Tech · 24/7 AI Voice Engine ($2,690)', sub: 'Core 72h Offer', href: prefix },
-    { label: 'All 7 Official DreamNova Offers', sub: 'Unified Studio × Tech Pricing', href: 'https://dreamnova.studio/en/offers/' },
-    { label: 'DreamNova Studio · Creative, Sites, Reels & 3D', sub: 'dreamnova.studio', href: 'https://dreamnova.studio/en/' },
-    { label: 'Private AI · Sovereign Gemma 4 On-Prem Nodes', sub: 'Zero Egress + TCO Calc', href: prefix + 'private-ai/' },
+    { label: 'DreamNova Tech · 4 Engineering Verticals', sub: '3D · Web · Voice · Private AI', href: prefix + '#verticals' },
+    { label: 'Verified Client Sites & Live Demonstrators', sub: '10 Audited Public Works', href: prefix + '#work' },
+    { label: '3D Buildings & Real Estate Twins', sub: 'AutoCAD .dwg → WebGL2', href: prefix + 'real-estate/' },
+    { label: '24/7 AI Voice & Lead Engine ($2,690 + $675/mo)', sub: '72h Production Deploy', href: prefix + '#console' },
+    { label: 'All 7 Official DreamNova Offers', sub: 'From $495 Pilot Sprint', href: prefix + '#pricing' },
+    { label: 'Private AI · Sovereign On-Prem & RAG Nodes', sub: 'Zero Cloud Egress', href: prefix + 'private-ai/' },
     { label: 'Security Hygiene · PhantomStage QA', sub: 'Pre-Deploy Hardening', href: prefix + 'cyber/' },
-    { label: 'High-Tech Systems · 6 Connected Engines', sub: 'Voice + Web + SEO + CRM + 3D', href: prefix + 'systems/' },
-    { label: 'DreamNova Academy · Complete Course ($97)', sub: '78 Chapters · EN / FR / HE', href: 'https://dreamnova-academy.vercel.app/en/' },
-    { label: 'Instant Demo Studio · 5s Live Voice & Site Builder', sub: 'Self-Service AI Preview', href: 'https://hub.dreamnovamcp.com/instant-demo-studio-v1/?lang=en' },
-    { label: 'Verified Agency Portfolio · Films, 360° & Voice AI', sub: 'Production Showcase', href: 'https://hub.dreamnovamcp.com/dreamnova-portfolio-v1/?lang=en' },
-    { label: 'WhatsApp Engineering Desk', sub: 'Instant Human Scoping', href: 'https://wa.me/972584921492?text=' + encodeURIComponent('Hi DreamNova, scoping a high-impact AI architecture build.') }
+    { label: 'High-Tech Systems · 6 Connected Engines', sub: 'Voice + Web + CRM + 3D', href: prefix + 'systems/' },
+    { label: 'Technical Architecture Brief (PDF)', sub: 'DreamNova_Technical_Brief_v1.pdf', href: 'https://dreamnova.tech/DreamNova_Technical_Brief_v1.pdf' },
+    { label: 'DreamNova Studio · Creative, Sites & Films', sub: 'dreamnova.studio', href: 'https://dreamnova.studio/en/' },
+    { label: 'Instant Demo Studio · 5s Live Voice & Site Builder', sub: 'Interactive Preview', href: 'https://hub.dreamnovamcp.com/instant-demo-studio-v1/?lang=en' },
+    { label: 'Global Verified Showcase (EN)', sub: 'Sanitized Portfolio', href: 'https://hub.dreamnovamcp.com/dreamnova-portfolio-global-2026/?lang=en' },
+    { label: 'WhatsApp Engineering Desk (+972 58-492-1492)', sub: 'Direct Principal Scoping', href: 'https://wa.me/972584921492?text=' + encodeURIComponent('Hi DreamNova, scoping an engineering build.') }
   ];
 
   const modal = document.createElement('div');

@@ -1,7 +1,7 @@
 (function () {
   const flows = {
     law: {
-      label: 'LAW FIRM INTAKE · PICKUP 0.4s',
+      label: 'SAMPLE FLOW · LAW FIRM INTAKE',
       audio: './assets/demo-call-law.mp3',
       aiStart: 6.24,
       duration: 15.77,
@@ -12,7 +12,7 @@
       ]
     },
     hvac: {
-      label: 'AFTER-HOURS DISPATCH · PICKUP 0.3s',
+      label: 'SAMPLE FLOW · AFTER-HOURS DISPATCH',
       audio: './assets/demo-call-hvac.mp3',
       aiStart: 5.83,
       duration: 14.22,
@@ -23,7 +23,7 @@
       ]
     },
     clinic: {
-      label: 'NEW PATIENT BOOKING · PICKUP 0.4s',
+      label: 'SAMPLE FLOW · NEW PATIENT BOOKING',
       audio: './assets/demo-call-clinic.mp3',
       aiStart: 6.08,
       duration: 17.23,
@@ -135,9 +135,9 @@
     replayBtn.textContent = '↻ Replay Call';
   });
 
-  document.querySelectorAll('.tab-btn').forEach(btn => {
+  document.querySelectorAll('.console-tabs .tab-btn[data-flow]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.console-tabs .tab-btn[data-flow]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       playCallFlow(btn.dataset.flow);
     });
@@ -256,4 +256,28 @@
     });
     rescueVid.addEventListener('ended', () => { rescueBtn.textContent = '↻ Replay Rescue Trace'; });
   }
+
+  // Verified Work & Live Demonstrators filter tabs (CSP-compliant external JS)
+  const filterBtns = document.querySelectorAll('.filter-btn[data-work-filter]');
+  const workCards = document.querySelectorAll('.work-card[data-work-cat]');
+  function applyWorkFilter(cat) {
+    filterBtns.forEach(b => {
+      const isAct = b.dataset.workFilter === cat;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+    workCards.forEach(card => {
+      const match = (cat === 'all') || (card.dataset.workCat === cat);
+      card.hidden = !match;
+    });
+  }
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => applyWorkFilter(btn.dataset.workFilter));
+  });
+  document.querySelectorAll('[data-jump-work]').forEach(link => {
+    link.addEventListener('click', () => {
+      const targetCat = link.dataset.jumpWork;
+      if (targetCat) applyWorkFilter(targetCat);
+    });
+  });
 })();
