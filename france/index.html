@@ -327,7 +327,7 @@ const near=(el,f,m="120% 0px")=>new IntersectionObserver((e,o)=>{if(e.some(x=>x.
 // Suite d'images pilotée par le défilement : la page dessine la plus proche déjà reçue.
 function suite(sec,n,url,pas,fixe){
   const c=sec.querySelector("canvas"),x=c.getContext("2d"),E=[...sec.querySelectorAll(".e>div")],I=[];let k=-1,on=0;
-  const im=i=>{if(!I[i]){I[i]=new Image;I[i].onload=()=>{if(Math.abs(i-k)<4||i<k)d()};I[i].src=url(i)}};
+  const im=i=>{if(!I[i]){I[i]=new Image;I[i].onload=()=>{if(Math.abs(i-k)<4||i<k)d()};I[i].onerror=()=>{const m=I[i];if(!m.x){m.x=1;setTimeout(()=>m.src=url(i)+"?2",1500)}};I[i].src=url(i)}};
   const d=()=>{let i=k;while(i>0&&!I[i]?.naturalWidth)i--;const m=I[i];if(!m?.naturalWidth)return;const r=Math.min(devicePixelRatio||1,2),w=c.width=c.clientWidth*r,h=c.height=c.clientHeight*r,s=Math.max(w/m.naturalWidth,h/m.naturalHeight);x.drawImage(m,(w-m.naturalWidth*s)/2,(h-m.naturalHeight*s)/2,m.naturalWidth*s,m.naturalHeight*s)};
   const t=()=>{if(!on)return;const q=R?fixe:Math.min(1,Math.max(0,-sec.getBoundingClientRect().top/(sec.offsetHeight-innerHeight))),i=Math.round(q*(n-1));if(i!=k){k=i;im(i);d()}if(!R)E.forEach((z,j)=>z.classList.toggle("on",j==(q<pas[0]?0:q<pas[1]?1:2)))};
   addEventListener("scroll",()=>requestAnimationFrame(t),{passive:true});addEventListener("resize",d);
