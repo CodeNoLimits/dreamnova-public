@@ -101,7 +101,7 @@
     { label: 'Technical Architecture Brief (PDF)', sub: 'DreamNova_Technical_Brief_v1.pdf', href: 'https://dreamnova.tech/DreamNova_Technical_Brief_v1.pdf' },
     { label: 'DreamNova Studio · Creative, Sites & Films', sub: 'dreamnova.studio', href: 'https://dreamnova.studio/en/' },
     { label: 'Instant Demo Studio · 5s Live Voice & Site Builder', sub: 'Interactive Preview', href: 'https://hub.dreamnovamcp.com/instant-demo-studio-v1/?lang=en' },
-    { label: 'Studio Portfolio', sub: 'Films, voice agents and 3D', href: 'https://hub.dreamnovamcp.com/dreamnova-portfolio-v1/' },
+    { label: 'Studio Portfolio', sub: 'Films, voice agents and 3D', href: 'https://dreamnova.studio/en/portfolio/' },
     { label: 'WhatsApp Engineering Desk (+972 58-492-1492)', sub: 'Direct Principal Scoping', href: 'https://wa.me/972584921492?text=' + encodeURIComponent('Hi DreamNova, scoping an engineering build.') }
   ];
 
