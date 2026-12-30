@@ -256,7 +256,7 @@ html{scroll-behavior:auto}*{transition:none!important}
 <li><a href="#bat"><b>Bâtiments et visites 3D</b><span>Vos plans deviennent un lieu que l’on visite dans le navigateur.</span><img src="i/1m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
 <li><a href="#sites"><b>Sites et boutiques</b><span>Dans les langues de vos clients, avec une devise par langue.</span><img src="i/2m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
 <li><a href="#voix"><b>Agents vocaux et WhatsApp</b><span>Ils répondent, notent la demande et vous la transmettent.</span><img src="i/3m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
-<li><a href="#films"><b>Films et vidéos courtes</b><span>Film de marque, animation, formats verticaux pour vos réseaux.</span><img src="i/4m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
+<li><a href="#films"><b>Films et vidéos courtes</b><span>Film de marque, animation, formats verticaux pour vos réseaux.</span><img src="i/8m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
 <li><a href="#doc"><b>Assistants privés</b><span>Vos documents répondent aux questions, source à l’appui.</span><img src="i/5m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
 <li><a href="#auto"><b>Automatisation</b><span>Courrier trié, relances préparées, tableau de bord à jour.</span><img src="i/6m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
 <li><a href="#form"><b>Formation</b><span>Pour vous et vos équipes, à partir de vos propres cas.</span><img src="i/7m.webp" alt="" width="92" height="92" loading="lazy"></a></li>
@@ -283,7 +283,7 @@ html{scroll-behavior:auto}*{transition:none!important}
 <div class="pp"><p class="x">En service, l’agent annonce au début de l’appel qu’il est une IA.</p><p class="px">Dès 2 490 €, puis 625 € par mois<small>Communications téléphoniques en plus.</small></p></div></section>
 
 <section class="s d q" id="films"><div class="t"><h2>Un film, une animation, <em>un format court.</em></h2><p class="x">Film de marque, personnages animés, vidéo verticale sous-titrée : l’IA et la 3D ouvrent des images qu’on ne pouvait pas tourner.</p></div>
-<div id="bob"><figure><video src="v/villa.mp4" poster="v/villa.webp" muted loop playsinline preload="none"></video><figcaption>Visite filmée d’une villa, entièrement en 3D</figcaption></figure><figure><video src="v/conte.mp4" poster="v/conte.webp" muted loop playsinline preload="none"></video><figcaption>Animation</figcaption></figure><figure><video src="v/vertical.mp4" poster="v/vertical.webp" muted loop playsinline preload="none"></video><figcaption>Format vertical, avec David Amor</figcaption></figure></div>
+<div id="bob"><figure><video src="v/villa.mp4" poster="v/villa.webp" muted loop playsinline preload="none"></video><figcaption>Visite filmée d’une villa, entièrement en 3D</figcaption></figure><figure><video src="v/animation.mp4" poster="v/animation.webp" muted loop playsinline preload="none"></video><figcaption>Une photo de produit, animée</figcaption></figure><figure><video src="v/vertical.mp4" poster="v/vertical.webp" muted loop playsinline preload="none"></video><figcaption>Format vertical, avec David Amor</figcaption></figure></div>
 <div class="pp"><p class="x">Trois productions de notre studio.</p><p class="px">Sur devis</p></div></section>
 
 <section class="s c" id="doc"><h2>Posez la question. <em>Il montre la page.</em></h2>
@@ -332,7 +332,7 @@ function suite(sec,n,url,pas,fixe){
   const t=()=>{if(!on)return;const q=R?fixe:Math.min(1,Math.max(0,-sec.getBoundingClientRect().top/(sec.offsetHeight-innerHeight))),i=Math.round(q*(n-1));if(i!=k){k=i;im(i);d()}if(!R)E.forEach((z,j)=>z.classList.toggle("on",j==(q<pas[0]?0:q<pas[1]?1:2)))};
   addEventListener("scroll",()=>requestAnimationFrame(t),{passive:true});addEventListener("resize",d);
   return{go(){on=1;t()},tout(){if(!R)for(let i=0;i<n;i++)im(i)}}}
-const z3=i=>String(i).padStart(3,"0"),ouv=suite($("#h"),48,i=>(V?"n/":"j/")+z3(i*2+1)+".webp",[.32,.68],0),bat=suite($("#bat"),72,i=>(V?"tn/":"tj/")+z3(i)+".webp",[.36,.68],1);
+const z3=i=>String(i).padStart(3,"0"),ouv=suite($("#h"),48,i=>(V?"n/":"j/")+z3(i*2+1)+".webp",[.32,.68],0),bat=suite($("#bat"),72,i=>(V?"tn/":"tj/")+z3(i)+".webp?v=2",[.36,.68],1);
 ouv.go();addEventListener("load",()=>{ouv.tout();near($("#bat"),()=>{bat.go();bat.tout()},"200% 0px")});
 
 // Service courant dans la barre
