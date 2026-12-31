@@ -1,0 +1,1 @@
+(function(){var v=document.querySelector(".tour3d video");if(!v||matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;new IntersectionObserver(function(e){if(e[0].isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(function(){})}else v.pause()},{threshold:.15}).observe(v)})()
