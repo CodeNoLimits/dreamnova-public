@@ -92,7 +92,7 @@
   const navItems = [
     { label: 'DreamNova Tech · 4 Engineering Verticals', sub: '3D · Web · Voice · Private AI', href: prefix + '#verticals' },
     { label: 'Websites & Live Demonstrators', sub: 'Examples by service', href: prefix + '#work' },
-    { label: '3D Buildings & Real Estate Twins', sub: 'AutoCAD .dwg → WebGL2', href: prefix + 'real-estate/' },
+    { label: '3D Buildings & Real Estate Twins', sub: 'Apartments and villas', href: 'https://dreamnovaspaces.com/en/' },
     { label: '24/7 AI Voice & Lead Engine ($2,690 + $675/mo)', sub: '72h Production Deploy', href: prefix + '#console' },
     { label: 'All 7 Official DreamNova Offers', sub: 'From $495 Pilot Sprint', href: prefix + '#pricing' },
     { label: 'Private AI · Sovereign On-Prem & RAG Nodes', sub: 'Zero Cloud Egress', href: prefix + 'private-ai/' },
